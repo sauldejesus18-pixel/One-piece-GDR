@@ -1,56 +1,63 @@
-// Database Frutti del Diavolo, Stato Capitano, Mappa Isola di Dawn e Nemici
+// Database Frutti del Diavolo, Stili Animazione (Frutto / Haki / Entrambi), Stato Capitano e Nemici
 const FRUITS = {
   CANONICAL: [
     {
+      id: "GOMU",
       name: "Gomu Gomu no Mi (Gomma)",
       color: "#ff6b6b",
-      awakenedTitle: "GEAR SECOND / HAKI",
-      specialSkill: "Gomu Gomu no Jet Gatling",
-      desc: "Corpo di gomma elastico. Risveglio: velocità doppia e raffica di pugni a vapore."
+      awakenedTitle: "GEAR SECOND + HAKI",
+      specialSkill: "Gomu Gomu no Red Hawk",
+      desc: "Corpo di gomma elastico. Animazioni: pugni elastici allungabili + fiamme e Haki nero-rosso."
     },
     {
+      id: "MERA",
       name: "Mera Mera no Mi (Fuoco)",
       color: "#ff922b",
       awakenedTitle: "IMPERATORE DELLE FIAMME",
       specialSkill: "Hiken (Pugno di Fuoco)",
-      desc: "Rogia del Fuoco. Risveglio: avvolge il corpo in fiamme solari devastanti."
+      desc: "Rogia del Fuoco. Animazioni: sfere infuocate, braci e colonne di fuoco infuse di Haki."
     },
     {
+      id: "GORO",
       name: "Goro Goro no Mi (Fulmine)",
       color: "#fcc419",
       awakenedTitle: "FORMA AMARU (200M VOLT)",
       specialSkill: "El Thor (Giudizio Divino)",
-      desc: "Rogia del Fulmine. Risveglio: carica elettrica massima e colonna di fulmini."
+      desc: "Rogia del Fulmine. Animazioni: scariche elettriche a zig-zag e saette dal cielo."
     },
     {
+      id: "PHOENIX",
       name: "Tori Tori: Fenice (Mitologico)",
       color: "#339af0",
       awakenedTitle: "FENICE AZZURRA",
       specialSkill: "Fiamme della Rinascita",
-      desc: "Zoo-Zoo Mitologico. Risveglio: rigenera HP e colpisce con fiamme blu."
+      desc: "Zoo-Zoo Mitologico. Animazioni: vortici di fiamme blu rigeneranti e artigli eterei."
     }
   ],
   CUSTOM: [
     {
+      id: "GRAVITY",
       name: "Kuro-Kuro no Mi (Gravità - Stadio 1)",
       color: "#845ef7",
       awakenedTitle: "SINGOLARITÀ GRAVITAZIONALE",
       specialSkill: "Black Hole Crush",
-      desc: "Frutto Inedito: schiaccia i nemici con la gravità. Si evolve durante la storia!"
+      desc: "Frutto Inedito: schiaccia i nemici con sfere gravitazionali viola e onde oscure."
     },
     {
+      id: "CRYSTAL",
       name: "Kessho-Kessho no Mi (Cristallo - Stadio 1)",
       color: "#22b8cf",
       awakenedTitle: "ARMATURA DI DIAMANTE",
       specialSkill: "Pioggia di Lame Prismi",
-      desc: "Frutto Inedito: genera lame e scudi di cristallo risonante. Evolve con la storia!"
+      desc: "Frutto Inedito: scaglia lame di cristallo ciano e frammenti luminosi."
     },
     {
+      id: "KINETIC",
       name: "Jikan-Jikan no Mi (Impulso - Stadio 1)",
       color: "#51cf66",
       awakenedTitle: "SOVRACCARICO CINETICO",
       specialSkill: "Onda d'Urto Zero",
-      desc: "Frutto Inedito: accumula energia cinetica ad ogni colpo. Evolve con la storia!"
+      desc: "Frutto Inedito: rilascia anelli d'urto cinetici verdi ad altissima velocità."
     }
   ]
 };
@@ -58,9 +65,10 @@ const FRUITS = {
 const playerState = {
   name: "Capitano",
   category: "NONE",
+  fruitId: "HAKI_ONLY",
   fruitName: "Nessun Frutto",
   awakenedTitle: "HAKI DEL RE & ARMATURA",
-  specialSkill: "Colpo Supremo dell'Haki",
+  specialSkill: "Impatto Haki Supremo",
   canSwim: true,
   auraColor: "#ffd43b",
   berries: 0,
@@ -68,10 +76,11 @@ const playerState = {
   hp: 120,
   maxHp: 120,
   atb: 0,
-  sp: 0, // 0..100 per trasformazione stile Dragoon / Risveglio
+  sp: 0,
   awakenedTurns: 0,
   x: 600,
   y: 420,
+  lungeOffsetX: 0, // Scatto in avanti durante gli attacchi
   w: 22,
   h: 12,
   speed: 195,
@@ -107,11 +116,10 @@ const obstacles = [
   },
   {
     type: "sign", x: 540, y: 420, w: 24, h: 14,
-    msg: "Cartello: 'Avvicinati ai Banditi o al Boss Higuma e premi AZIONE (o toccali) per iniziare la battaglia ATB!'"
+    msg: "Cartello: 'Avvicinati ai Banditi o al Boss Higuma e premi AZIONE (o toccali) per combattere con Frutto e Haki!'"
   }
 ];
 
-// Nemici presenti sull'Isola di Dawn
 const enemies = [
   {
     id: "bandit_1",
@@ -119,6 +127,7 @@ const enemies = [
     isBoss: false,
     x: 420,
     y: 480,
+    lungeOffsetX: 0,
     w: 22,
     h: 12,
     hp: 75,
@@ -137,6 +146,7 @@ const enemies = [
     isBoss: true,
     x: 760,
     y: 340,
+    lungeOffsetX: 0,
     w: 24,
     h: 14,
     hp: 140,

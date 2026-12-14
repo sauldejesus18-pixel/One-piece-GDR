@@ -111,7 +111,6 @@ function showDialog(text) {
 function triggerInteract() {
   if (typeof combatState !== "undefined" && combatState.active) return;
 
-  // Controlla se c'è un nemico vicino da sfidare
   for (const enemy of enemies) {
     if (!enemy.defeated) {
       const dist = Math.hypot(playerState.x - enemy.x, playerState.y - enemy.y);
@@ -122,7 +121,6 @@ function triggerInteract() {
     }
   }
 
-  // Controlla forzieri e cartelli
   for (const obj of obstacles) {
     const dist = Math.hypot(playerState.x - obj.x, playerState.y - obj.y);
     if (dist < 64) {

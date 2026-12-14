@@ -1,9 +1,11 @@
-# Monopezzo DDR - JRPG Open World (HTML5 / Mobile Ready)
+# Monopezzo DDR - JRPG Open World (v1.3 - Animazioni Frutto & Haki)
 
-Prototipo giocabile direttamente dal browser su smartphone e PC, ispirato a **One Piece**, **Chrono Trigger / Sea of Stars** (esplorazione 2.5D e combattimento diretto sulla mappa senza transizioni) e **The Legend of Dragoon** (combo QTE *Addition* e Trasformazione Elementale/Haki).
+Prototipo giocabile su smartphone e PC ispirato a **One Piece**, **Chrono Trigger / Sea of Stars** e **The Legend of Dragoon**.
 
-## Novità v1.2 (Combattimento ATB + Addition QTE + Poteri)
-- **Nemici sull'Isola di Dawn:** 2 Banditi di Montagna e il Boss **Higuma il Bandito** pattugliano l'isola.
-- **Combattimento Seamless ATB:** Nessun caricamento: la telecamera zooma sull'azione direttamente sulla mappa.
-- **Meccanica "Addition" (QTE Touch):** Tocca lo schermo (o il pulsante ATTACCO) quando l'anello convergente entra nel cerchio dorato per concatenare fino a 4 colpi e caricare l'energia **SP**. Se l'anello diventa **Rosso**, tocca per parare il contrattacco nemico con l'Haki!
-- **Risveglio Frutto / Haki (100% SP):** Attiva la trasformazione temporanea per 3 turni con aura potenziata, danno maggiorato e tecniche speciali uniche in base alla scelta iniziale (Senza Frutto / Canonico / Inedito).
+## Novità v1.3
+- **Animazioni Visive Dinamiche in Battaglia:** Ogni attacco QTE, Tecnica Speciale e Risveglio genera animazioni ed effetti particellari unici in base alla via scelta:
+  - **Senza Frutto (Haki):** Onde d'urto nero-rosse dell'Haki dell'Armatura e fulmini del Re Conquistatore.
+  - **Gomu Gomu:** Braccia elastiche che si allungano verso il nemico, vapore Gear Second e pugni infusi di Haki.
+  - **Mera Mera / Goro Goro / Fenice:** Palle di fuoco, fulmini a zig-zag dal cielo, fiamme azzurre rigeneranti.
+  - **Frutti Inediti (Gravità / Cristallo / Impulso):** Vortici gravitazionali viola, lame di cristallo ciano e anelli cinetici verdi.
+- **Anti-Cache v1.3:** Tutti i file CSS e JS includono `?v=1.3` per aggiornarsi immediatamente su Chrome Mobile.
