@@ -1,4 +1,4 @@
-// Logica Creazione Personaggio, Collisioni Solide, Rendering 2.5D e Disegno Animazioni Frutto/Haki
+// Logica Creazione Personaggio, Collisioni Solide, Rendering 16-bit SNES e Animazioni Frutto/Haki
 const catSelect = document.getElementById("fruit-category");
 const fruitGroup = document.getElementById("fruit-select-group");
 const fruitSelect = document.getElementById("fruit-choice");
@@ -107,10 +107,12 @@ let lastTime = 0;
 function resizeCanvas() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
+  ctx.imageSmoothingEnabled = false;
 }
 window.addEventListener("resize", resizeCanvas);
 
 function initGame() {
+  initPixelSprites();
   resizeCanvas();
   lastTime = performance.now();
   requestAnimationFrame(gameLoop);
@@ -139,7 +141,7 @@ function update(dt) {
   if (len > 0.05) {
     if (vx < -0.1) playerState.facing = -1;
     if (vx > 0.1) playerState.facing = 1;
-    playerState.walkCycle += dt * 11;
+    playerState.walkCycle += dt * 10;
 
     const nextX = playerState.x + vx * playerState.speed * dt;
     if (!checkCollision(nextX, playerState.y)) {
@@ -151,7 +153,7 @@ function update(dt) {
     }
 
     for (const enemy of enemies) {
-      if (!enemy.defeated && Math.hypot(playerState.x - enemy.x, playerState.y - enemy.y) < 34) {
+      if (!enemy.defeated && Math.hypot(playerState.x - enemy.x, playerState.y - enemy.y) < 36) {
         startSeamlessBattle(enemy);
         return;
       }
@@ -161,112 +163,88 @@ function update(dt) {
   }
 }
 
+function drawTiledArea(tileCanvas, x, y, w, h) {
+  const tw = tileCanvas.width;
+  const th = tileCanvas.height;
+  for (let ty = y; ty < y + h; ty += th) {
+    for (let tx = x; tx < x + w; tx += tw) {
+      const drawW = Math.min(tw, x + w - tx);
+      const drawH = Math.min(th, y + h - ty);
+      ctx.drawImage(tileCanvas, 0, 0, drawW, drawH, tx, ty, drawW, drawH);
+    }
+  }
+}
+
 function drawPixelObject(obj) {
   ctx.save();
-  ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
-  ctx.beginPath();
-  ctx.ellipse(obj.x, obj.y + 4, obj.w * 0.55, obj.h * 0.45, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  if (obj.type === "rock") {
-    ctx.fillStyle = "#6c757d";
-    ctx.fillRect(obj.x - 22, obj.y - 30, 44, 34);
-    ctx.fillStyle = "#adb5bd";
-    ctx.fillRect(obj.x - 18, obj.y - 26, 30, 12);
-    ctx.strokeStyle = "#343a40";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(obj.x - 22, obj.y - 30, 44, 34);
-  } else if (obj.type === "tree") {
-    ctx.fillStyle = "#6f4e37";
-    ctx.fillRect(obj.x - 9, obj.y - 26, 18, 28);
-    ctx.fillStyle = "#1b4332";
-    ctx.beginPath();
-    ctx.arc(obj.x, obj.y - 46, 32, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#2d6a4f";
-    ctx.beginPath();
-    ctx.arc(obj.x - 4, obj.y - 50, 26, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#40916c";
-    ctx.beginPath();
-    ctx.arc(obj.x - 8, obj.y - 56, 16, 0, Math.PI * 2);
-    ctx.fill();
+  if (obj.type === "rock" && PIXEL_ART.rock) {
+    ctx.drawImage(PIXEL_ART.rock, Math.floor(obj.x - PIXEL_ART.rock.width / 2), Math.floor(obj.y - PIXEL_ART.rock.height + 6));
+  } else if (obj.type === "treeBig" && PIXEL_ART.treeBig) {
+    ctx.drawImage(PIXEL_ART.treeBig, Math.floor(obj.x - PIXEL_ART.treeBig.width / 2), Math.floor(obj.y - PIXEL_ART.treeBig.height + 10));
+  } else if (obj.type === "treeSmall" && PIXEL_ART.treeSmall) {
+    ctx.drawImage(PIXEL_ART.treeSmall, Math.floor(obj.x - PIXEL_ART.treeSmall.width / 2), Math.floor(obj.y - PIXEL_ART.treeSmall.height + 10));
   } else if (obj.type === "chest") {
-    ctx.fillStyle = obj.opened ? "#5c4033" : "#b8860b";
-    ctx.fillRect(obj.x - 17, obj.y - 22, 34, 24);
-    ctx.strokeStyle = "#3d2516";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(obj.x - 17, obj.y - 22, 34, 24);
-    if (!obj.opened) {
-      ctx.fillStyle = "#ffd43b";
-      ctx.fillRect(obj.x - 4, obj.y - 13, 8, 8);
+    const spr = obj.opened ? PIXEL_ART.chestOpen : PIXEL_ART.chestClosed;
+    if (spr) {
+      ctx.drawImage(spr, Math.floor(obj.x - spr.width / 2), Math.floor(obj.y - spr.height + 4));
     }
-  } else if (obj.type === "sign") {
-    ctx.fillStyle = "#5c4033";
-    ctx.fillRect(obj.x - 3, obj.y - 16, 6, 18);
-    ctx.fillStyle = "#a47148";
-    ctx.fillRect(obj.x - 14, obj.y - 30, 28, 16);
-    ctx.strokeStyle = "#3d2516";
-    ctx.strokeRect(obj.x - 14, obj.y - 30, 28, 16);
+  } else if (obj.type === "sign" && PIXEL_ART.sign) {
+    ctx.drawImage(PIXEL_ART.sign, Math.floor(obj.x - PIXEL_ART.sign.width / 2), Math.floor(obj.y - PIXEL_ART.sign.height + 4));
   }
   ctx.restore();
 }
 
 function drawEnemy(enemy) {
   if (enemy.defeated) return;
-  const ex = enemy.x + (enemy.lungeOffsetX || 0);
-  const ey = enemy.y;
+  const ex = Math.floor(enemy.x + (enemy.lungeOffsetX || 0));
+  const ey = Math.floor(enemy.y);
 
   ctx.save();
+  // Ombra sotto i piedi
   ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
   ctx.beginPath();
-  ctx.ellipse(ex, ey + 3, 15, 7, 0, 0, Math.PI * 2);
+  ctx.ellipse(ex, ey + 2, 13, 6, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.strokeStyle = enemy.isBoss ? "#ff4d6d" : "#ff922b";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.ellipse(ex, ey + 2, 18, 8, 0, 0, Math.PI * 2);
-  ctx.stroke();
-
-  if (enemy.flashTimer > 0) {
-    ctx.globalAlpha = 0.5;
+  // Mirino angolare bianco stile JRPG 16-bit quando selezionato o vicino
+  const distToPlayer = Math.hypot(playerState.x - enemy.x, playerState.y - enemy.y);
+  if ((combatState.active && combatState.enemy === enemy) || distToPlayer < 80) {
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    const bx = ex - 16, by = ey - 32, bw = 32, bh = 36, len = 6;
+    // Angoli del mirino
+    ctx.beginPath();
+    ctx.moveTo(bx, by + len); ctx.lineTo(bx, by); ctx.lineTo(bx + len, by);
+    ctx.moveTo(bx + bw - len, by); ctx.lineTo(bx + bw, by); ctx.lineTo(bx + bw, by + len);
+    ctx.moveTo(bx, by + bh - len); ctx.lineTo(bx, by + bh); ctx.lineTo(bx + len, by + bh);
+    ctx.moveTo(bx + bw - len, by + bh); ctx.lineTo(bx + bw, by + bh); ctx.lineTo(bx + bw, by + bh - len);
+    ctx.stroke();
   }
 
-  ctx.fillStyle = "#2b2d42";
-  ctx.fillRect(ex - 8, ey - 12, 6, 12);
-  ctx.fillRect(ex + 2, ey - 12, 6, 12);
+  if (enemy.flashTimer > 0) {
+    ctx.globalAlpha = 0.55;
+  }
 
-  ctx.fillStyle = "#e0a98f";
-  ctx.fillRect(ex - 15, ey - 28, 5, 13);
-  ctx.fillRect(ex + 10, ey - 28, 5, 13);
+  const spr = enemy.isBoss ? PIXEL_ART.bossIdle : PIXEL_ART.banditIdle;
+  if (spr) {
+    ctx.drawImage(spr, Math.floor(ex - spr.width / 2), Math.floor(ey - spr.height + 3));
+  }
 
-  ctx.fillStyle = enemy.isBoss ? "#5a189a" : "#6c584c";
-  ctx.fillRect(ex - 10, ey - 31, 20, 19);
-
-  ctx.fillStyle = "#ffcdb2";
-  ctx.fillRect(ex - 8, ey - 45, 16, 14);
-
-  ctx.fillStyle = enemy.isBoss ? "#9d0208" : "#3a5a40";
-  ctx.fillRect(ex - 9, ey - 48, 18, 6);
-
-  ctx.fillStyle = "#adb5bd";
-  ctx.fillRect(ex - 16, ey - 20, 3, 18);
-
-  ctx.fillStyle = "#fff";
+  // Nome nemico
   ctx.font = "bold 10px sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(enemy.name, ex, ey - 54);
+  ctx.fillStyle = "#000";
+  ctx.fillText(enemy.name, ex + 1, ey - 37);
+  ctx.fillStyle = enemy.isBoss ? "#ffd43b" : "#fff";
+  ctx.fillText(enemy.name, ex, ey - 38);
 
   ctx.restore();
 }
 
 function drawPlayer(time) {
-  const px = playerState.x + (playerState.lungeOffsetX || 0);
-  const py = playerState.y;
+  const px = Math.floor(playerState.x + (playerState.lungeOffsetX || 0));
+  const py = Math.floor(playerState.y);
   const isMoving = playerState.walkCycle > 0;
-  const swing = isMoving ? Math.sin(playerState.walkCycle) * 5 : 0;
-  const bob = isMoving ? Math.abs(Math.sin(playerState.walkCycle)) * 2.5 : 0;
   const inWater = (px < 140 || px > WORLD.width - 140 || py < 120 || py > WORLD.height - 120);
   const isAwakened = playerState.awakenedTurns > 0;
 
@@ -276,102 +254,68 @@ function drawPlayer(time) {
     ctx.globalAlpha = 0.55;
   }
 
-  if (inWater) {
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(px, py + 2, 17 + Math.sin(time * 0.008) * 3, 8, 0, 0, Math.PI * 2);
-    ctx.stroke();
-  } else {
-    ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
-    ctx.beginPath();
-    ctx.ellipse(px, py + 3, 14, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Aura del Frutto / Haki
+  // Cerchio aura / selezione ai piedi
   ctx.strokeStyle = playerState.auraColor;
-  ctx.lineWidth = isAwakened ? 3 : 1.5;
+  ctx.lineWidth = isAwakened ? 2.5 : 1.5;
   ctx.beginPath();
-  ctx.ellipse(px, py + 2, isAwakened ? 22 + Math.sin(time * 0.015) * 3 : 16, isAwakened ? 10 : 7, 0, 0, Math.PI * 2);
+  ctx.ellipse(px, py + 2, isAwakened ? 19 + Math.sin(time * 0.015) * 2 : 14, isAwakened ? 8 : 6, 0, 0, Math.PI * 2);
   ctx.stroke();
 
-  if (isAwakened) {
-    ctx.fillStyle = playerState.auraColor + "44";
+  if (inWater) {
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(px, py - 24, 26 + Math.sin(time * 0.02) * 3, 0, Math.PI * 2);
+    ctx.ellipse(px, py + 1, 16 + Math.sin(time * 0.008) * 3, 7, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+    ctx.beginPath();
+    ctx.ellipse(px, py + 2, 12, 5, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  const bodyOffset = inWater ? 8 : 0;
-
-  if (!inWater) {
-    ctx.fillStyle = "#1d3557";
-    ctx.fillRect(px - 8, py - 14 - bob, 7, 6);
-    ctx.fillStyle = "#ffcdb2";
-    ctx.fillRect(px - 7, py - 8 - bob + (swing > 0 ? -swing * 0.5 : 0), 5, 7);
-    ctx.fillStyle = "#8d5524";
-    ctx.fillRect(px - 8, py - 2 - bob + (swing > 0 ? -swing * 0.5 : 0), 6, 3);
-
-    ctx.fillStyle = "#1d3557";
-    ctx.fillRect(px + 1, py - 14 - bob, 7, 6);
-    ctx.fillStyle = "#ffcdb2";
-    ctx.fillRect(px + 2, py - 8 - bob + (swing < 0 ? swing * 0.5 : 0), 5, 7);
-    ctx.fillStyle = "#8d5524";
-    ctx.fillRect(px + 2, py - 2 - bob + (swing < 0 ? swing * 0.5 : 0), 6, 3);
+  if (isAwakened) {
+    ctx.fillStyle = playerState.auraColor + "33";
+    ctx.beginPath();
+    ctx.arc(px, py - 18, 22 + Math.sin(time * 0.02) * 3, 0, Math.PI * 2);
+    ctx.fill();
   }
 
-  // Braccio posteriore
-  ctx.fillStyle = "#e0a98f";
-  const backArmY = inWater ? (py - 22 + Math.sin(time * 0.012) * 4) : (py - 28 - bob - swing * 0.6);
-  ctx.fillRect(px - 14, backArmY, 5, 13);
-
-  // Busto (Gilet rosso pirata)
-  ctx.fillStyle = "#e63946";
-  ctx.fillRect(px - 9, py - 30 - bob + bodyOffset, 18, 16 - (inWater ? 4 : 0));
-  ctx.fillStyle = "#ffcdb2";
-  ctx.fillRect(px - 2, py - 30 - bob + bodyOffset, 4, 14 - (inWater ? 4 : 0));
-
-  // Braccio anteriore (in Gomu Gomu si nasconde mentre è allungato l'animazione elastica)
-  const hasActiveGomuStretch = combatState.active && combatState.vfxList.some(v => v.kind === "GOMU");
-  if (!hasActiveGomuStretch) {
-    ctx.fillStyle = "#ffcdb2";
-    const frontArmY = inWater ? (py - 22 - Math.sin(time * 0.012) * 4) : (py - 28 - bob + swing * 0.6);
-    ctx.fillRect(px + 9, frontArmY, 5, 13);
+  // Selezione frame sprite 16-bit
+  let spr = PIXEL_ART.playerIdle;
+  if (isMoving) {
+    const step = Math.floor(playerState.walkCycle) % 2;
+    spr = step === 0 ? PIXEL_ART.playerWalk1 : PIXEL_ART.playerWalk2;
   }
 
-  // Testa
-  ctx.fillStyle = "#ffcdb2";
-  ctx.fillRect(px - 8, py - 44 - bob + bodyOffset, 16, 14);
-  ctx.fillStyle = "#1a1a1a";
-  ctx.fillRect(px - 9, py - 44 - bob + bodyOffset, 18, 4);
-
-  // Cappello di Paglia
-  ctx.fillStyle = "#f4c430";
-  ctx.fillRect(px - 15, py - 46 - bob + bodyOffset, 30, 4);
-  ctx.fillRect(px - 9, py - 52 - bob + bodyOffset, 18, 6);
-  ctx.fillStyle = "#e63946";
-  ctx.fillRect(px - 9, py - 48 - bob + bodyOffset, 18, 2);
-
-  // Occhio
-  ctx.fillStyle = "#111";
-  const eyeX = playerState.facing === 1 ? px + 2 : px - 5;
-  ctx.fillRect(eyeX, py - 38 - bob + bodyOffset, 3, 3);
+  if (spr) {
+    ctx.save();
+    ctx.translate(px, py + 3);
+    if (playerState.facing === -1) {
+      ctx.scale(-1, 1);
+    }
+    if (inWater) {
+      // Taglia la metà inferiore quando nuota
+      ctx.drawImage(spr, 0, 0, spr.width, spr.height * 0.68, -spr.width / 2, -spr.height * 0.68, spr.width, spr.height * 0.68);
+    } else {
+      ctx.drawImage(spr, -spr.width / 2, -spr.height);
+    }
+    ctx.restore();
+  }
 
   ctx.restore();
 }
 
 // --- RENDERING ANIMAZIONI DI COMBATTIMENTO (FRUTTO, HAKI O ENTRAMBI) ---
 function drawVfxItem(v) {
-  const progress = 1 - (v.life / v.maxLife); // 0 -> 1
+  const progress = 1 - (v.life / v.maxLife);
   const curX = v.sx + (v.tx - v.sx) * Math.min(1, progress * 1.4);
   const curY = v.sy + (v.ty - v.sy) * Math.min(1, progress * 1.4);
 
   ctx.save();
 
   if (v.kind === "GOMU") {
-    // Braccio di gomma elastico che si allunga fino al nemico
-    const reach = Math.sin(progress * Math.PI); // 0 -> 1 -> 0
+    const reach = Math.sin(progress * Math.PI);
     const handX = v.sx + (v.tx - v.sx) * reach;
     const handY = v.sy + (v.ty - v.sy) * reach;
 
@@ -383,7 +327,6 @@ function drawVfxItem(v) {
     ctx.lineTo(handX, handY);
     ctx.stroke();
 
-    // Pugno gigante all'estremità
     ctx.fillStyle = v.useHaki ? "#111111" : "#ffcdb2";
     ctx.beginPath();
     ctx.arc(handX, handY, v.isSpecial ? 13 : 9, 0, Math.PI * 2);
@@ -395,7 +338,6 @@ function drawVfxItem(v) {
       ctx.stroke();
     }
   } else if (v.kind === "MERA") {
-    // Sfera / Colonna di fuoco
     const r = (v.isSpecial ? 24 : 14) * (0.7 + progress * 0.6);
     ctx.fillStyle = "rgba(255, 107, 0, 0.85)";
     ctx.beginPath();
@@ -407,7 +349,6 @@ function drawVfxItem(v) {
     ctx.arc(curX, curY, r * 0.55, 0, Math.PI * 2);
     ctx.fill();
 
-    // Scia infuocata
     ctx.strokeStyle = "rgba(255, 146, 43, 0.6)";
     ctx.lineWidth = v.isSpecial ? 16 : 8;
     ctx.beginPath();
@@ -415,7 +356,6 @@ function drawVfxItem(v) {
     ctx.lineTo(curX, curY);
     ctx.stroke();
   } else if (v.kind === "GORO") {
-    // Fulmine a zig-zag dal cielo o dalla mano verso il nemico
     ctx.strokeStyle = "#fcc419";
     ctx.lineWidth = v.isSpecial ? 5 : 3;
     ctx.beginPath();
@@ -435,7 +375,6 @@ function drawVfxItem(v) {
     ctx.lineWidth = 1.5;
     ctx.stroke();
   } else if (v.kind === "PHOENIX") {
-    // Fiamme azzurre rigeneranti a vortice
     const r = (v.isSpecial ? 26 : 15) * (0.6 + progress * 0.7);
     ctx.strokeStyle = "#339af0";
     ctx.lineWidth = 4;
@@ -448,7 +387,6 @@ function drawVfxItem(v) {
     ctx.arc(curX, curY, r * 0.65, 0, Math.PI * 2);
     ctx.fill();
   } else if (v.kind === "GRAVITY") {
-    // Sfera gravitazionale viola che implosione sul bersaglio
     const r = (v.isSpecial ? 32 : 20) * (1.2 - progress * 0.6);
     ctx.fillStyle = "rgba(132, 94, 247, 0.45)";
     ctx.beginPath();
@@ -459,7 +397,6 @@ function drawVfxItem(v) {
     ctx.lineWidth = 3;
     ctx.stroke();
   } else if (v.kind === "CRYSTAL") {
-    // Lame di cristallo ciano che sfrecciano
     ctx.fillStyle = "#22b8cf";
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 1.5;
@@ -472,7 +409,6 @@ function drawVfxItem(v) {
     ctx.fill();
     ctx.stroke();
   } else if (v.kind === "KINETIC") {
-    // Onde d'urto cinetiche verdi concentriche
     const r = 10 + progress * (v.isSpecial ? 42 : 26);
     ctx.strokeStyle = "#51cf66";
     ctx.lineWidth = 3.5;
@@ -480,7 +416,6 @@ function drawVfxItem(v) {
     ctx.arc(v.tx, v.ty, r, 0, Math.PI * 2);
     ctx.stroke();
   } else if (v.kind === "HAKI_ONLY") {
-    // Onda d'urto Haki dell'Armatura + Fulmini nero-cremisi
     const r = 12 + progress * (v.isSpecial ? 45 : 28);
     ctx.strokeStyle = "#111111";
     ctx.lineWidth = 5;
@@ -494,7 +429,6 @@ function drawVfxItem(v) {
     ctx.arc(v.tx, v.ty, r * 0.75, 0, Math.PI * 2);
     ctx.stroke();
   } else if (v.kind === "HAKI_INFUSION") {
-    // Fulmini nero-rossi che si sommano al potere del Frutto (Entrambi!)
     const r = 14 + progress * 36;
     ctx.strokeStyle = "#111111";
     ctx.lineWidth = 3;
@@ -511,7 +445,6 @@ function drawVfxItem(v) {
     ctx.arc(v.tx, v.ty, r * 0.85, 0, Math.PI * 2);
     ctx.stroke();
   } else if (v.kind === "HAKI_SHIELD") {
-    // Barriera circolare Haki difensiva
     const r = 14 + progress * 16;
     ctx.strokeStyle = "#4cc9f0";
     ctx.lineWidth = 4;
@@ -526,12 +459,10 @@ function drawVfxItem(v) {
 function drawCombatOverlays() {
   if (!combatState.active) return;
 
-  // 1. Disegna animazioni colpi (Frutto / Haki / Entrambi)
   for (const v of combatState.vfxList) {
     drawVfxItem(v);
   }
 
-  // 2. Disegna particelle
   for (const p of combatState.particles) {
     ctx.save();
     ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
@@ -540,11 +471,10 @@ function drawCombatOverlays() {
     ctx.restore();
   }
 
-  // 3. Disegna anello QTE Addition sopra il bersaglio
   if (combatState.qte.active && combatState.enemy) {
     const q = combatState.qte;
     const tx = combatState.enemy.x;
-    const ty = combatState.enemy.y - 24;
+    const ty = combatState.enemy.y - 20;
 
     ctx.save();
     ctx.strokeStyle = q.isCounter ? "#ff4d6d" : "#f4c430";
@@ -561,7 +491,6 @@ function drawCombatOverlays() {
     ctx.restore();
   }
 
-  // 4. Testi fluttuanti danni e combo
   for (const ft of combatState.floatingTexts) {
     ctx.save();
     ctx.font = "900 14px sans-serif";
@@ -593,33 +522,45 @@ function render(time) {
   ctx.save();
   ctx.translate(camX, camY);
 
-  // 1. Oceano Profondo
-  ctx.fillStyle = "#124e78";
+  // 1. Oceano Profondo 16-bit
+  ctx.fillStyle = "#195273";
   ctx.fillRect(-600, -600, WORLD.width + 1200, WORLD.height + 1200);
 
-  // 2. Acqua Bassa
-  const waveShift = Math.sin(time * 0.003) * 4;
-  ctx.fillStyle = "#2b9eb3";
-  ctx.fillRect(60 - waveShift, 60 - waveShift, WORLD.width - 120 + waveShift * 2, WORLD.height - 120 + waveShift * 2);
-
-  // 3. Spiaggia
-  ctx.fillStyle = "#f2d492";
-  ctx.fillRect(WORLD.islandRect.x, WORLD.islandRect.y, WORLD.islandRect.w, WORLD.islandRect.h);
-
-  // 4. Prato Centrale
-  ctx.fillStyle = "#52b788";
-  ctx.fillRect(WORLD.grassRect.x, WORLD.grassRect.y, WORLD.grassRect.w, WORLD.grassRect.h);
-
-  // Dettagli erba
-  ctx.fillStyle = "#40916c";
-  for (let gx = 240; gx < 960; gx += 90) {
-    for (let gy = 210; gy < 600; gy += 80) {
-      ctx.fillRect(gx, gy, 8, 4);
-      ctx.fillRect(gx + 12, gy + 18, 6, 4);
-    }
+  // 2. Acqua Bassa Animata 16-bit
+  const waterTile = Math.floor(time / 550) % 2 === 0 ? PIXEL_ART.waterTile1 : PIXEL_ART.waterTile2;
+  if (waterTile) {
+    drawTiledArea(waterTile, 40, 40, WORLD.width - 80, WORLD.height - 80);
   }
 
-  // 5. Y-Sorting 2.5D
+  // 3. Spiaggia Sabbiosa 16-bit + Risacca bianca
+  if (PIXEL_ART.sandTile) {
+    ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+    ctx.fillRect(WORLD.islandRect.x - 4, WORLD.islandRect.y - 4, WORLD.islandRect.w + 8, WORLD.islandRect.h + 8);
+    drawTiledArea(PIXEL_ART.sandTile, WORLD.islandRect.x, WORLD.islandRect.y, WORLD.islandRect.w, WORLD.islandRect.h);
+  }
+
+  // 4. Bordo scogliera rocciosa + Prato Lussureggiante 16-bit
+  if (PIXEL_ART.grassTile) {
+    ctx.fillStyle = "#5c4028";
+    ctx.fillRect(WORLD.grassRect.x - 6, WORLD.grassRect.y - 6, WORLD.grassRect.w + 12, WORLD.grassRect.h + 12);
+    ctx.fillStyle = "#3c5e2b";
+    ctx.fillRect(WORLD.grassRect.x - 2, WORLD.grassRect.y - 2, WORLD.grassRect.w + 4, WORLD.grassRect.h + 4);
+    drawTiledArea(PIXEL_ART.grassTile, WORLD.grassRect.x, WORLD.grassRect.y, WORLD.grassRect.w, WORLD.grassRect.h);
+  }
+
+  // 5. Chiazze di terra battuta 16-bit
+  for (const dp of dirtPatches) {
+    ctx.fillStyle = "#8a6843";
+    ctx.beginPath();
+    ctx.ellipse(dp.x, dp.y, dp.rx, dp.ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#a37e54";
+    ctx.beginPath();
+    ctx.ellipse(dp.x - 3, dp.y - 2, dp.rx * 0.78, dp.ry * 0.75, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 6. Y-Sorting 2.5D di Alberi, Rocce, Forzieri, Nemici e Capitano
   const renderList = [
     ...obstacles.map(o => ({ y: o.y, draw: () => drawPixelObject(o) })),
     ...enemies.filter(e => !e.defeated).map(e => ({ y: e.y, draw: () => drawEnemy(e) })),
@@ -630,7 +571,7 @@ function render(time) {
     item.draw();
   }
 
-  // 6. Overlay Animazioni, QTE e Numeri di Danno
+  // 7. Overlay Animazioni, QTE e Danni
   drawCombatOverlays();
 
   ctx.restore();

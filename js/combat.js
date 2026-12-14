@@ -5,8 +5,8 @@ const combatState = {
   hitStopTimer: 0,
   screenShake: 0,
   floatingTexts: [],
-  vfxList: [],      // Animazioni dei colpi (gomma, fuoco, fulmine, fenice, gravità, cristallo, impulso, haki)
-  particles: [],    // Particelle scintille, fiamme, petali, frammenti
+  vfxList: [],
+  particles: [],
   qte: {
     active: false,
     hitCount: 0,
@@ -54,19 +54,16 @@ function spawnParticles(x, y, color, count, speedScale = 1) {
   }
 }
 
-// Genera l'animazione del colpo in base a Frutto, Haki o Entrambi
 function triggerAttackAnimation(isSpecial, isParry = false, comboStep = 1) {
   if (!combatState.enemy) return;
-  const sx = playerState.x + 10;
-  const sy = playerState.y - 24;
+  const sx = playerState.x + 12;
+  const sy = playerState.y - 22;
   const tx = combatState.enemy.x;
-  const ty = combatState.enemy.y - 24;
+  const ty = combatState.enemy.y - 22;
 
-  // Scatto del personaggio in avanti
   playerState.lungeOffsetX = isParry ? -8 : 18;
 
   if (isParry) {
-    // Parata Haki dell'Armatura/Osservazione
     combatState.vfxList.push({
       kind: "HAKI_SHIELD",
       sx: sx + 8, sy: sy, tx: sx + 8, ty: sy,
@@ -78,9 +75,8 @@ function triggerAttackAnimation(isSpecial, isParry = false, comboStep = 1) {
   }
 
   const useHaki = (playerState.category === "NONE") || isSpecial || (playerState.awakenedTurns > 0);
-  const fruitId = playerState.fruitId; // "HAKI_ONLY", "GOMU", "MERA", "GORO", "PHOENIX", "GRAVITY", "CRYSTAL", "KINETIC"
+  const fruitId = playerState.fruitId;
 
-  // 1. Effetto principale del Frutto (o Impatto Haki puro se Senza Frutto)
   combatState.vfxList.push({
     kind: fruitId,
     sx: sx,
@@ -94,7 +90,6 @@ function triggerAttackAnimation(isSpecial, isParry = false, comboStep = 1) {
     maxLife: isSpecial ? 0.55 : 0.34
   });
 
-  // 2. Se usa ENTRAMBI (Frutto + Haki), sovrappone anche fulmini ed esplosione d'aura Haki
   if (fruitId !== "HAKI_ONLY" && useHaki) {
     combatState.vfxList.push({
       kind: "HAKI_INFUSION",
@@ -109,7 +104,6 @@ function triggerAttackAnimation(isSpecial, isParry = false, comboStep = 1) {
     });
   }
 
-  // 3. Particelle dedicate per ciascun potere
   if (fruitId === "GOMU") {
     spawnParticles(tx, combatState.enemy.y, "#ff6b6b", isSpecial ? 22 : 10);
     if (useHaki) {
@@ -134,7 +128,6 @@ function triggerAttackAnimation(isSpecial, isParry = false, comboStep = 1) {
   } else if (fruitId === "KINETIC") {
     spawnParticles(tx, combatState.enemy.y, "#51cf66", isSpecial ? 24 : 14, 1.3);
   } else {
-    // HAKI_ONLY (Senza Frutto)
     spawnParticles(tx, combatState.enemy.y, "#111111", isSpecial ? 24 : 14, 1.3);
     spawnParticles(tx, combatState.enemy.y, "#e63946", isSpecial ? 20 : 10, 1.2);
     spawnParticles(tx, combatState.enemy.y, "#ffd43b", 10, 1.1);
@@ -201,7 +194,7 @@ function endSeamlessBattle(victory) {
   } else {
     playerState.hp = playerState.maxHp;
     playerState.x = 600;
-    playerState.y = 420;
+    playerState.y = 430;
     if (combatState.enemy) combatState.enemy.hp = combatState.enemy.maxHp;
     showDialog("Sei stato sconfitto! Ti sei ripreso al centro dell'Isola di Dawn.");
   }
@@ -230,7 +223,6 @@ function updateCombatUI() {
   btnAwaken.classList.toggle("ready-awakening", !btnAwaken.disabled);
 }
 
-// --- LOGICA ADDITION QTE (STILE THE LEGEND OF DRAGOON) ---
 function startAdditionQTE() {
   const q = combatState.qte;
   q.active = true;
@@ -276,7 +268,6 @@ function handleQteTap() {
     q.damageMult += 0.35;
     q.spGained += 16;
 
-    // Lancia subito l'animazione del colpo corrispondente al Frutto / Haki!
     triggerAttackAnimation(false, q.isCounter, q.hitCount);
 
     if (q.isCounter) {
@@ -307,7 +298,6 @@ function finishAdditionQTE() {
   const e = combatState.enemy;
   if (!e) return;
 
-  // Se l'utente non ha centrato nemmeno il primo anello, esegue comunque 1 colpo base animato
   if (q.hitCount === 0) {
     triggerAttackAnimation(false, false, 1);
   }
@@ -335,7 +325,6 @@ function finishAdditionQTE() {
   }
 }
 
-// Pulsanti Azione Combattimento
 btnAttack.addEventListener("click", () => {
   if (playerState.atb < 100 || combatState.qte.active) return;
   startAdditionQTE();
@@ -358,7 +347,6 @@ btnSpecial.addEventListener("click", () => {
   playerState.atb = 0;
   combatState.hitStopTimer = 0.1;
 
-  // Animazione combinata Frutto + Haki!
   triggerAttackAnimation(true, false, 5);
 
   const dmg = wasAwakened ? 62 : 38;
@@ -387,7 +375,6 @@ btnAwaken.addEventListener("click", () => {
   combatState.hitStopTimer = 0.12;
   combatState.screenShake = 0.35;
 
-  // Esplosione d'aura attorno al Capitano al momento del Risveglio
   spawnParticles(playerState.x, playerState.y, playerState.auraColor, 34, 1.4);
   spawnParticles(playerState.x, playerState.y, "#111111", 18, 1.2);
 
@@ -411,7 +398,6 @@ qteTapZone.addEventListener("mousedown", e => {
 function updateCombat(dt) {
   if (!combatState.active || !combatState.enemy) return;
 
-  // Ritorno morbido dallo scatto d'attacco
   playerState.lungeOffsetX *= Math.pow(0.001, dt);
   if (combatState.enemy) {
     combatState.enemy.lungeOffsetX *= Math.pow(0.001, dt);
@@ -421,23 +407,20 @@ function updateCombat(dt) {
     combatState.screenShake = Math.max(0, combatState.screenShake - dt);
   }
 
-  // Aggiorna animazioni visive (VFX)
   for (let i = combatState.vfxList.length - 1; i >= 0; i--) {
     combatState.vfxList[i].life -= dt;
     if (combatState.vfxList[i].life <= 0) combatState.vfxList.splice(i, 1);
   }
 
-  // Aggiorna particelle
   for (let i = combatState.particles.length - 1; i >= 0; i--) {
     const p = combatState.particles[i];
     p.x += p.vx * dt;
     p.y += p.vy * dt;
-    p.vy += 120 * dt; // Leggera gravità
+    p.vy += 120 * dt;
     p.life -= dt;
     if (p.life <= 0) combatState.particles.splice(i, 1);
   }
 
-  // Aggiorna testi fluttuanti danni
   for (let i = combatState.floatingTexts.length - 1; i >= 0; i--) {
     const ft = combatState.floatingTexts[i];
     ft.y -= 28 * dt;
@@ -454,7 +437,6 @@ function updateCombat(dt) {
   if (playerState.flashTimer > 0) playerState.flashTimer -= dt;
   if (e.flashTimer > 0) e.flashTimer -= dt;
 
-  // Se il QTE Addition è attivo, restringe l'anello sul nemico
   if (combatState.qte.active) {
     const q = combatState.qte;
     q.ringRadius -= q.shrinkSpeed * dt;
@@ -470,7 +452,6 @@ function updateCombat(dt) {
     return;
   }
 
-  // Avanza barre ATB in tempo reale
   const playerAtbSpeed = playerState.awakenedTurns > 0 ? 46 : 34;
   if (playerState.atb < 100) {
     playerState.atb = Math.min(100, playerState.atb + playerAtbSpeed * dt);
@@ -480,7 +461,7 @@ function updateCombat(dt) {
     e.atb += e.atbSpeed * dt;
     if (e.atb >= 100) {
       e.atb = 0;
-      e.lungeOffsetX = -16; // Scatto nemico
+      e.lungeOffsetX = -16;
       const dmg = Math.max(4, e.atk - (playerState.awakenedTurns > 0 ? 5 : 0));
       playerState.hp -= dmg;
       playerState.flashTimer = 0.22;

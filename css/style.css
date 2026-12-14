@@ -22,7 +22,7 @@ html, body {
 #creation-screen {
   width: 100%;
   height: 100dvh;
-  background: radial-gradient(circle at center, #16325b 0%, #091526 100%);
+  background: radial-gradient(circle at center, #1b3b2b 0%, #0b192c 100%);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -31,13 +31,14 @@ html, body {
 }
 
 .panel {
-  background: rgba(15, 28, 48, 0.95);
-  border: 3px solid #f4c430;
-  border-radius: 12px;
+  background: linear-gradient(180deg, #162a45 0%, #0d1a2d 100%);
+  border: 3px solid #e6b84c;
+  outline: 2px solid #2b1d0e;
+  border-radius: 8px;
   padding: 20px;
   width: 100%;
   max-width: 480px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 0 0 2px #4a6b94;
 }
 
 .panel h1 {
@@ -47,6 +48,7 @@ html, body {
   margin-bottom: 14px;
   text-transform: uppercase;
   letter-spacing: 1px;
+  text-shadow: 2px 2px 0 #000;
 }
 
 .form-group {
@@ -64,9 +66,9 @@ label {
 input, select {
   width: 100%;
   padding: 10px 12px;
-  border-radius: 8px;
-  border: 2px solid #2c4c7e;
-  background: #0d1b30;
+  border-radius: 6px;
+  border: 2px solid #4a6b94;
+  background: #0a1424;
   color: #fff;
   font-size: 0.95rem;
   outline: none;
@@ -80,7 +82,7 @@ input:focus, select:focus {
 }
 
 #fruit-desc {
-  background: rgba(244, 196, 48, 0.1);
+  background: rgba(244, 196, 48, 0.12);
   border-left: 4px solid #f4c430;
   padding: 10px;
   font-size: 0.84rem;
@@ -94,20 +96,20 @@ input:focus, select:focus {
 button.primary-btn {
   width: 100%;
   padding: 14px;
-  background: linear-gradient(180deg, #f4c430 0%, #d49b10 100%);
+  background: linear-gradient(180deg, #f4c430 0%, #c98f0c 100%);
   color: #111;
   font-weight: 900;
   font-size: 1rem;
-  border: none;
-  border-radius: 8px;
+  border: 2px solid #fff3b0;
+  border-radius: 6px;
   cursor: pointer;
   text-transform: uppercase;
-  box-shadow: 0 4px 0 #8a6204;
+  box-shadow: 0 4px 0 #6e4e03;
 }
 
 button.primary-btn:active {
   transform: translateY(2px);
-  box-shadow: 0 2px 0 #8a6204;
+  box-shadow: 0 2px 0 #6e4e03;
 }
 
 /* SCHERMATA DI GIOCO */
@@ -123,19 +125,23 @@ canvas {
   display: block;
   width: 100%;
   height: 100%;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
   image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
-/* HUD SUPERIORE */
+/* HUD SUPERIORE STILE JRPG 16-BIT */
 #hud-top {
   position: absolute;
   top: 10px;
   left: 10px;
   right: 10px;
-  background: rgba(11, 25, 44, 0.88);
-  border: 2px solid #f4c430;
-  border-radius: 8px;
-  padding: 7px 10px;
+  background: linear-gradient(180deg, #1b314e 0%, #0e1c30 100%);
+  border: 2px solid #e6b84c;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.65), inset 0 0 0 2px #4c6d96;
+  border-radius: 6px;
+  padding: 7px 11px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -144,46 +150,50 @@ canvas {
   font-size: 0.78rem;
   pointer-events: none;
   z-index: 8;
+  text-shadow: 1px 1px 0 #000;
 }
 
 .badge {
-  background: #1e3a63;
-  padding: 2px 7px;
+  background: #274770;
+  border: 1px solid #6b93c4;
+  padding: 1px 7px;
   border-radius: 4px;
-  color: #f4c430;
+  color: #ffd43b;
   font-weight: bold;
 }
 
 /* BOX DIALOGHI / FEEDBACK */
 #dialog-box {
   position: absolute;
-  top: 64px;
+  top: 66px;
   left: 50%;
   transform: translateX(-50%);
   width: 92%;
   max-width: 520px;
-  background: rgba(11, 25, 44, 0.92);
-  border: 2px solid #fff;
-  border-radius: 8px;
+  background: linear-gradient(180deg, #192d48 0%, #0d192b 100%);
+  border: 2px solid #d4af37;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.65), inset 0 0 0 2px #4c6d96;
+  border-radius: 6px;
   padding: 8px 12px;
   font-size: 0.84rem;
   text-align: center;
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  color: #f8f9fa;
   pointer-events: none;
   z-index: 8;
+  text-shadow: 1px 1px 0 #000;
 }
 
 /* CONTROLLI TOUCH ESPLORAZIONE */
 #joystick-zone {
   position: absolute;
-  bottom: calc(52px + env(safe-area-inset-bottom, 0px));
-  left: 24px;
+  bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+  left: 22px;
   width: 118px;
   height: 118px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
-  border: 2px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.16);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.45);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -203,8 +213,8 @@ canvas {
 
 #action-btn {
   position: absolute;
-  bottom: calc(64px + env(safe-area-inset-bottom, 0px));
-  right: 26px;
+  bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  right: 24px;
   width: 82px;
   height: 82px;
   border-radius: 50%;
@@ -213,10 +223,11 @@ canvas {
   color: #fff;
   font-weight: 900;
   font-size: 0.82rem;
+  text-shadow: 1px 1px 0 #000;
   display: flex;
   justify-content: center;
   align-items: center;
-  box-shadow: 0 6px 14px rgba(0,0,0,0.6);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.65);
   cursor: pointer;
   z-index: 10;
 }
@@ -229,17 +240,17 @@ canvas {
 #combat-hud {
   display: none;
   position: absolute;
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   width: 94%;
   max-width: 500px;
-  background: rgba(10, 22, 40, 0.94);
-  border: 2px solid #f4c430;
-  border-radius: 12px;
+  background: linear-gradient(180deg, #162942 0%, #0b1626 100%);
+  border: 2px solid #e6b84c;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.85), inset 0 0 0 2px #4c6d96;
+  border-radius: 8px;
   padding: 12px;
   z-index: 15;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.8);
 }
 
 .bars-row {
@@ -251,17 +262,20 @@ canvas {
 
 .unit-card {
   flex: 1;
-  background: rgba(255,255,255,0.06);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid #3c5a80;
   border-radius: 6px;
   padding: 6px 8px;
   font-size: 0.78rem;
+  text-shadow: 1px 1px 0 #000;
 }
 
 .bar-track {
   width: 100%;
   height: 7px;
-  background: #1b263b;
-  border-radius: 4px;
+  background: #0d1522;
+  border: 1px solid #2b3e59;
+  border-radius: 3px;
   overflow: hidden;
   margin-top: 3px;
 }
@@ -278,14 +292,15 @@ canvas {
 
 .c-btn {
   padding: 11px 6px;
-  border: 2px solid #415a77;
-  border-radius: 8px;
-  background: #1b263b;
+  border: 2px solid #4c6d96;
+  border-radius: 6px;
+  background: #1b314e;
   color: #fff;
   font-weight: 800;
   font-size: 0.76rem;
   text-align: center;
   cursor: pointer;
+  text-shadow: 1px 1px 0 #000;
 }
 
 .c-btn:disabled {
@@ -302,6 +317,7 @@ canvas {
   border-color: #fff;
   background: linear-gradient(180deg, #f4c430 0%, #d49b10 100%);
   color: #111;
+  text-shadow: none;
   animation: pulseBtn 1s infinite alternate;
 }
 
@@ -322,12 +338,13 @@ canvas {
 }
 
 .qte-banner {
-  background: rgba(0, 0, 0, 0.78);
+  background: rgba(11, 22, 38, 0.9);
   border: 2px solid #f4c430;
   padding: 8px 18px;
   border-radius: 20px;
   font-weight: 900;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: #ffe066;
   pointer-events: none;
+  text-shadow: 1px 1px 0 #000;
 }

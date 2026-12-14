@@ -66,7 +66,7 @@ const playerState = {
   name: "Capitano",
   category: "NONE",
   fruitId: "HAKI_ONLY",
-  fruitName: "Nessun Frutto",
+  fruitName: "Nessun Frutto (Haki)",
   awakenedTitle: "HAKI DEL RE & ARMATURA",
   specialSkill: "Impatto Haki Supremo",
   canSwim: true,
@@ -79,8 +79,8 @@ const playerState = {
   sp: 0,
   awakenedTurns: 0,
   x: 600,
-  y: 420,
-  lungeOffsetX: 0, // Scatto in avanti durante gli attacchi
+  y: 430,
+  lungeOffsetX: 0,
   w: 22,
   h: 12,
   speed: 195,
@@ -91,32 +91,45 @@ const playerState = {
 
 const WORLD = {
   width: 1200,
-  height: 800,
-  islandRect: { x: 140, y: 120, w: 920, h: 560 },
-  grassRect: { x: 200, y: 170, w: 800, h: 460 }
+  height: 820,
+  islandRect: { x: 140, y: 120, w: 920, h: 580 },
+  grassRect: { x: 190, y: 165, w: 820, h: 490 }
 };
 
+// Chiazze di terra battuta per arricchire la radura 16-bit
+const dirtPatches = [
+  { x: 520, y: 340, rx: 46, ry: 24 },
+  { x: 690, y: 480, rx: 52, ry: 26 },
+  { x: 430, y: 500, rx: 38, ry: 20 },
+  { x: 760, y: 360, rx: 44, ry: 22 }
+];
+
 const obstacles = [
-  { type: "rock", x: 380, y: 310, w: 46, h: 26 },
-  { type: "rock", x: 790, y: 470, w: 46, h: 26 },
-  { type: "rock", x: 310, y: 510, w: 46, h: 26 },
-  { type: "tree", x: 480, y: 230, w: 28, h: 16 },
-  { type: "tree", x: 710, y: 250, w: 28, h: 16 },
-  { type: "tree", x: 860, y: 330, w: 28, h: 16 },
-  { type: "tree", x: 340, y: 390, w: 28, h: 16 },
+  { type: "rock", x: 370, y: 310, w: 42, h: 20 },
+  { type: "rock", x: 810, y: 490, w: 42, h: 20 },
+  { type: "rock", x: 300, y: 530, w: 42, h: 20 },
+  { type: "rock", x: 700, y: 270, w: 42, h: 20 },
+  { type: "treeBig", x: 250, y: 360, w: 34, h: 18 },
+  { type: "treeBig", x: 260, y: 560, w: 34, h: 18 },
+  { type: "treeBig", x: 930, y: 340, w: 34, h: 18 },
+  { type: "treeBig", x: 730, y: 200, w: 34, h: 18 },
+  { type: "treeSmall", x: 340, y: 240, w: 22, h: 14 },
+  { type: "treeSmall", x: 490, y: 215, w: 22, h: 14 },
+  { type: "treeSmall", x: 870, y: 240, w: 22, h: 14 },
+  { type: "treeSmall", x: 390, y: 590, w: 22, h: 14 },
   {
-    type: "chest", id: "chest1", x: 600, y: 250, w: 34, h: 20,
+    type: "chest", id: "chest1", x: 600, y: 265, w: 30, h: 18,
     opened: false, berries: 1500,
     msg: "Hai aperto il forziere del pirata! +1.500 Berry e Mappa della Rotta!"
   },
   {
-    type: "chest", id: "chest2", x: 910, y: 540, w: 34, h: 20,
+    type: "chest", id: "chest2", x: 890, y: 450, w: 30, h: 18,
     opened: false, berries: 3000,
-    msg: "Tesoro nascosto sulla spiaggia! +3.000 Berry!"
+    msg: "Tesoro nascosto nella radura! +3.000 Berry!"
   },
   {
-    type: "sign", x: 540, y: 420, w: 24, h: 14,
-    msg: "Cartello: 'Avvicinati ai Banditi o al Boss Higuma e premi AZIONE (o toccali) per combattere con Frutto e Haki!'"
+    type: "sign", x: 525, y: 435, w: 22, h: 14,
+    msg: "Cartello: 'Avvicinati ai Banditi o al Boss Higuma e premi AZIONE per combattere con Frutto e Haki!'"
   }
 ];
 
@@ -125,8 +138,8 @@ const enemies = [
     id: "bandit_1",
     name: "Bandito di Montagna",
     isBoss: false,
-    x: 420,
-    y: 480,
+    x: 685,
+    y: 495,
     lungeOffsetX: 0,
     w: 22,
     h: 12,
@@ -144,8 +157,8 @@ const enemies = [
     id: "boss_higuma",
     name: "Higuma (Boss Banditi)",
     isBoss: true,
-    x: 760,
-    y: 340,
+    x: 720,
+    y: 375,
     lungeOffsetX: 0,
     w: 24,
     h: 14,

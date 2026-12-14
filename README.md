@@ -1,11 +1,10 @@
-# Monopezzo DDR - JRPG Open World (v1.3 - Animazioni Frutto & Haki)
+# Monopezzo DDR - JRPG Open World (v1.4 - Grafica Pixel Art 16-bit)
 
 Prototipo giocabile su smartphone e PC ispirato a **One Piece**, **Chrono Trigger / Sea of Stars** e **The Legend of Dragoon**.
 
-## Novità v1.3
-- **Animazioni Visive Dinamiche in Battaglia:** Ogni attacco QTE, Tecnica Speciale e Risveglio genera animazioni ed effetti particellari unici in base alla via scelta:
-  - **Senza Frutto (Haki):** Onde d'urto nero-rosse dell'Haki dell'Armatura e fulmini del Re Conquistatore.
-  - **Gomu Gomu:** Braccia elastiche che si allungano verso il nemico, vapore Gear Second e pugni infusi di Haki.
-  - **Mera Mera / Goro Goro / Fenice:** Palle di fuoco, fulmini a zig-zag dal cielo, fiamme azzurre rigeneranti.
-  - **Frutti Inediti (Gravità / Cristallo / Impulso):** Vortici gravitazionali viola, lame di cristallo ciano e anelli cinetici verdi.
-- **Anti-Cache v1.3:** Tutti i file CSS e JS includono `?v=1.3` per aggiornarsi immediatamente su Chrome Mobile.
+## Novità v1.4 (Grafica 16-bit SNES)
+- **Motore Sprite & Tile Pixel Art 16-bit Procedurale:** Intero mondo di gioco ridisegnato in vera pixel art 16-bit:
+  - **Alberi lussureggianti 16-bit:** Chiome a grappoli multi-tono con luci, ombre profonde, tronchi texturizzati con radici e corteccia.
+  - **Terreno & Acqua 16-bit:** Prato con ciuffi d'erba, fiori, chiazze di terra battuta, scogliere rocciose, spiaggia sabbiosa e onde del mare animate.
+  - **Personaggi Pixel Art 16-bit:** Capitano con cappello di paglia, gilet rosso, pantaloncini blu, spada e animazione di camminata e attacco; Banditi di Montagna e Boss Higuma dettagliati.
+  - **HUD e Cornici JRPG Classiche:** Riquadri blu scuro con bordi dorati e doppia cornice pixel art.

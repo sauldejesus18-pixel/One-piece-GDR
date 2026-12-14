@@ -114,7 +114,7 @@ function triggerInteract() {
   for (const enemy of enemies) {
     if (!enemy.defeated) {
       const dist = Math.hypot(playerState.x - enemy.x, playerState.y - enemy.y);
-      if (dist < 72) {
+      if (dist < 76) {
         startSeamlessBattle(enemy);
         return;
       }
