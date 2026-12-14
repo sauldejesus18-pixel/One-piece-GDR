@@ -56,7 +56,6 @@ document.getElementById("start-game-btn").addEventListener("click", () => {
   initGame();
 });
 
-// Controllo collisioni solide
 function checkCollision(nx, ny) {
   const halfW = playerState.w / 2;
   const halfH = playerState.h / 2;
@@ -65,7 +64,6 @@ function checkCollision(nx, ny) {
   const pTop = ny - halfH;
   const pBottom = ny + halfH;
 
-  // Limite mare: chi ha mangiato un Frutto si ferma sul bagnasciuga (140px), chi è Senza Frutto può guadare (60px)
   const margin = playerState.canSwim ? 60 : 140;
   if (pLeft < margin || pRight > WORLD.width - margin || pTop < margin || pBottom > WORLD.height - margin) {
     return true;
@@ -118,9 +116,8 @@ function update(dt) {
   if (len > 0.05) {
     if (vx < -0.1) playerState.facing = -1;
     if (vx > 0.1) playerState.facing = 1;
-    playerState.walkCycle += dt * 10;
+    playerState.walkCycle += dt * 11;
 
-    // Scivolamento fluido lungo gli ostacoli (asse X e asse Y separati)
     const nextX = playerState.x + vx * playerState.speed * dt;
     if (!checkCollision(nextX, playerState.y)) {
       playerState.x = nextX;
@@ -188,20 +185,24 @@ function drawPixelObject(obj) {
 function drawPlayer() {
   const px = playerState.x;
   const py = playerState.y;
-  const bob = Math.abs(Math.sin(playerState.walkCycle)) * 3;
+  const isMoving = playerState.walkCycle > 0;
+  const swing = isMoving ? Math.sin(playerState.walkCycle) * 5 : 0;
+  const bob = isMoving ? Math.abs(Math.sin(playerState.walkCycle)) * 2.5 : 0;
   const inWater = (px < 140 || px > WORLD.width - 140 || py < 120 || py > WORLD.height - 120);
 
   ctx.save();
+
+  // Ombra a terra o cerchi d'acqua
   if (inWater) {
-    ctx.strokeStyle = "rgba(255,255,255,0.7)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(px, py + 2, 16 + Math.sin(performance.now() * 0.008) * 3, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(px, py + 2, 17 + Math.sin(performance.now() * 0.008) * 3, 8, 0, 0, Math.PI * 2);
     ctx.stroke();
   } else {
     ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
     ctx.beginPath();
-    ctx.ellipse(px, py + 3, 13, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(px, py + 3, 14, 6, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -209,30 +210,66 @@ function drawPlayer() {
   ctx.strokeStyle = playerState.auraColor;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.ellipse(px, py + 2, 15, 7, 0, 0, Math.PI * 2);
+  ctx.ellipse(px, py + 2, 16, 7, 0, 0, Math.PI * 2);
   ctx.stroke();
 
-  const bodyOffset = inWater ? 6 : 0;
+  const bodyOffset = inWater ? 8 : 0;
 
-  // Gilet pirata
+  // --- GAMBE E PANTALONCINI (visibili fuori dall'acqua) ---
+  if (!inWater) {
+    // Gamba sinistra
+    ctx.fillStyle = "#1d3557"; // Pantaloncini blu
+    ctx.fillRect(px - 8, py - 14 - bob, 7, 6);
+    ctx.fillStyle = "#ffcdb2"; // Polpaccio
+    ctx.fillRect(px - 7, py - 8 - bob + (swing > 0 ? -swing * 0.5 : 0), 5, 7);
+    ctx.fillStyle = "#8d5524"; // Sandalo
+    ctx.fillRect(px - 8, py - 2 - bob + (swing > 0 ? -swing * 0.5 : 0), 6, 3);
+
+    // Gamba destra
+    ctx.fillStyle = "#1d3557";
+    ctx.fillRect(px + 1, py - 14 - bob, 7, 6);
+    ctx.fillStyle = "#ffcdb2";
+    ctx.fillRect(px + 2, py - 8 - bob + (swing < 0 ? swing * 0.5 : 0), 5, 7);
+    ctx.fillStyle = "#8d5524";
+    ctx.fillRect(px + 2, py - 2 - bob + (swing < 0 ? swing * 0.5 : 0), 6, 3);
+  }
+
+  // --- BRACCIO POSTERIORE ---
+  ctx.fillStyle = "#e0a98f";
+  const backArmY = inWater ? (py - 22 + Math.sin(performance.now() * 0.012) * 4) : (py - 28 - bob - swing * 0.6);
+  ctx.fillRect(px - 14, backArmY, 5, 13);
+
+  // --- BUSTO (Gilet rosso pirata con bottoni gialli) ---
   ctx.fillStyle = "#e63946";
-  ctx.fillRect(px - 10, py - 26 - bob + bodyOffset, 20, 18 - bodyOffset);
-
-  // Viso
+  ctx.fillRect(px - 9, py - 30 - bob + bodyOffset, 18, 16 - (inWater ? 4 : 0));
+  // Petto scoperto al centro
   ctx.fillStyle = "#ffcdb2";
-  ctx.fillRect(px - 8, py - 40 - bob + bodyOffset, 16, 14);
+  ctx.fillRect(px - 2, py - 30 - bob + bodyOffset, 4, 14 - (inWater ? 4 : 0));
 
-  // Cappello di Paglia
+  // --- BRACCIO ANTERIORE ---
+  ctx.fillStyle = "#ffcdb2";
+  const frontArmY = inWater ? (py - 22 - Math.sin(performance.now() * 0.012) * 4) : (py - 28 - bob + swing * 0.6);
+  ctx.fillRect(px + 9, frontArmY, 5, 13);
+
+  // --- TESTA ---
+  ctx.fillStyle = "#ffcdb2";
+  ctx.fillRect(px - 8, py - 44 - bob + bodyOffset, 16, 14);
+
+  // Capelli neri
+  ctx.fillStyle = "#1a1a1a";
+  ctx.fillRect(px - 9, py - 44 - bob + bodyOffset, 18, 4);
+
+  // --- CAPPELLO DI PAGLIA ---
   ctx.fillStyle = "#f4c430";
-  ctx.fillRect(px - 14, py - 43 - bob + bodyOffset, 28, 4);
-  ctx.fillRect(px - 9, py - 49 - bob + bodyOffset, 18, 6);
+  ctx.fillRect(px - 15, py - 46 - bob + bodyOffset, 30, 4); // Tesa
+  ctx.fillRect(px - 9, py - 52 - bob + bodyOffset, 18, 6);  // Cupola
   ctx.fillStyle = "#e63946";
-  ctx.fillRect(px - 9, py - 45 - bob + bodyOffset, 18, 2);
+  ctx.fillRect(px - 9, py - 48 - bob + bodyOffset, 18, 2);  // Fascia rossa
 
-  // Occhio
+  // Occhio orientato
   ctx.fillStyle = "#111";
-  const eyeX = playerState.facing === 1 ? px + 2 : px - 6;
-  ctx.fillRect(eyeX, py - 35 - bob + bodyOffset, 3, 3);
+  const eyeX = playerState.facing === 1 ? px + 2 : px - 5;
+  ctx.fillRect(eyeX, py - 38 - bob + bodyOffset, 3, 3);
 
   ctx.restore();
 }

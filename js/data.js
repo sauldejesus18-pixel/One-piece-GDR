@@ -22,7 +22,7 @@ const playerState = {
   berries: 0,
   x: 600,
   y: 420,
-  w: 22, // Hitbox posizionata ai piedi per effetto 2.5D
+  w: 22,
   h: 12,
   speed: 195,
   facing: 1,
@@ -36,7 +36,6 @@ const WORLD = {
   grassRect: { x: 200, y: 170, w: 800, h: 460 }
 };
 
-// Oggetti solidi sull'isola (Collisioni alle basi)
 const obstacles = [
   { type: "rock", x: 380, y: 310, w: 46, h: 26 },
   { type: "rock", x: 790, y: 470, w: 46, h: 26 },

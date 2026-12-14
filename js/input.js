@@ -1,4 +1,4 @@
-// Gestione Input Touch (Joystick Virtuale + Tasto Azione) e Tastiera
+// Gestione Input Multi-Touch Indipendente (Joystick + Tasto Azione) e Tastiera
 let inputVec = { x: 0, y: 0 };
 const keys = {};
 
@@ -14,10 +14,12 @@ window.addEventListener("keyup", e => {
 
 const joyZone = document.getElementById("joystick-zone");
 const joyKnob = document.getElementById("joystick-knob");
-let joyActive = false;
-const maxJoyRadius = 42;
+const actionBtn = document.getElementById("action-btn");
 
-function handleJoyMove(clientX, clientY) {
+let joyTouchId = null;
+const maxJoyRadius = 38;
+
+function updateJoyFromCoords(clientX, clientY) {
   const rect = joyZone.getBoundingClientRect();
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
@@ -33,40 +35,69 @@ function handleJoyMove(clientX, clientY) {
   inputVec.y = dy / maxJoyRadius;
 }
 
+function resetJoystick() {
+  joyTouchId = null;
+  joyKnob.style.transform = "translate(0px, 0px)";
+  inputVec = { x: 0, y: 0 };
+}
+
+// Multi-touch: traccia solo il dito che ha toccato la levetta (changedTouches)
 joyZone.addEventListener("touchstart", e => {
   e.preventDefault();
-  joyActive = true;
-  handleJoyMove(e.touches[0].clientX, e.touches[0].clientY);
-});
+  e.stopPropagation();
+  if (joyTouchId === null && e.changedTouches.length > 0) {
+    const t = e.changedTouches[0];
+    joyTouchId = t.identifier;
+    updateJoyFromCoords(t.clientX, t.clientY);
+  }
+}, { passive: false });
 
-joyZone.addEventListener("touchmove", e => {
-  e.preventDefault();
-  if (joyActive) {
-    handleJoyMove(e.touches[0].clientX, e.touches[0].clientY);
+window.addEventListener("touchmove", e => {
+  if (joyTouchId === null) return;
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    const t = e.changedTouches[i];
+    if (t.identifier === joyTouchId) {
+      updateJoyFromCoords(t.clientX, t.clientY);
+      break;
+    }
+  }
+}, { passive: false });
+
+window.addEventListener("touchend", e => {
+  if (joyTouchId === null) return;
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    if (e.changedTouches[i].identifier === joyTouchId) {
+      resetJoystick();
+      break;
+    }
   }
 });
 
-joyZone.addEventListener("touchend", () => {
-  joyActive = false;
-  joyKnob.style.transform = "translate(0px, 0px)";
-  inputVec = { x: 0, y: 0 };
+window.addEventListener("touchcancel", e => {
+  if (joyTouchId === null) return;
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    if (e.changedTouches[i].identifier === joyTouchId) {
+      resetJoystick();
+      break;
+    }
+  }
 });
 
 // Supporto mouse sul joystick per test su desktop
+let mouseJoyActive = false;
 joyZone.addEventListener("mousedown", e => {
-  joyActive = true;
-  handleJoyMove(e.clientX, e.clientY);
+  mouseJoyActive = true;
+  updateJoyFromCoords(e.clientX, e.clientY);
 });
 
 window.addEventListener("mousemove", e => {
-  if (joyActive) handleJoyMove(e.clientX, e.clientY);
+  if (mouseJoyActive) updateJoyFromCoords(e.clientX, e.clientY);
 });
 
 window.addEventListener("mouseup", () => {
-  if (joyActive) {
-    joyActive = false;
-    joyKnob.style.transform = "translate(0px, 0px)";
-    inputVec = { x: 0, y: 0 };
+  if (mouseJoyActive) {
+    mouseJoyActive = false;
+    resetJoystick();
   }
 });
 
@@ -78,7 +109,7 @@ function showDialog(text) {
 function triggerInteract() {
   for (const obj of obstacles) {
     const dist = Math.hypot(playerState.x - obj.x, playerState.y - obj.y);
-    if (dist < 58) {
+    if (dist < 64) {
       if (obj.type === "chest") {
         if (!obj.opened) {
           obj.opened = true;
@@ -98,8 +129,20 @@ function triggerInteract() {
   showDialog("Nessun oggetto interattivo nelle vicinanze.");
 }
 
-document.getElementById("action-btn").addEventListener("touchstart", e => {
+// Pulsante AZIONE indipendente dal dito del joystick
+actionBtn.addEventListener("touchstart", e => {
   e.preventDefault();
+  e.stopPropagation();
+  actionBtn.classList.add("pressed");
+  triggerInteract();
+}, { passive: false });
+
+actionBtn.addEventListener("touchend", e => {
+  e.preventDefault();
+  actionBtn.classList.remove("pressed");
+}, { passive: false });
+
+actionBtn.addEventListener("mousedown", e => {
+  e.stopPropagation();
   triggerInteract();
 });
-document.getElementById("action-btn").addEventListener("click", triggerInteract);
