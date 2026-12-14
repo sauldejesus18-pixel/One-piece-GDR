@@ -9,7 +9,7 @@ function updateCreationUI() {
   fruitSelect.innerHTML = "";
   if (cat === "NONE") {
     fruitGroup.style.display = "none";
-    fruitDesc.innerHTML = "<strong>Senza Frutto:</strong> Puoi nuotare liberamente nell'acqua bassa intorno all'isola e padroneggi prima i 3 tipi di Haki.";
+    fruitDesc.innerHTML = "<strong>Senza Frutto:</strong> Puoi nuotare nell'acqua bassa, hai finestre QTE più ampie (Haki dell'Osservazione) e sblocchi il Risveglio dell'Haki.";
   } else {
     fruitGroup.style.display = "block";
     FRUITS[cat].forEach((f, idx) => {
@@ -39,18 +39,22 @@ document.getElementById("start-game-btn").addEventListener("click", () => {
 
   if (playerState.category === "NONE") {
     playerState.fruitName = "Nessun Frutto (Haki)";
+    playerState.awakenedTitle = "HAKI DEL RE & ARMATURA";
+    playerState.specialSkill = "Impatto Haki Supremo";
     playerState.canSwim = true;
     playerState.auraColor = "#ffd43b";
   } else {
     const f = FRUITS[playerState.category][fruitSelect.value];
     playerState.fruitName = f.name;
+    playerState.awakenedTitle = f.awakenedTitle;
+    playerState.specialSkill = f.specialSkill;
     playerState.canSwim = false;
     playerState.auraColor = f.color;
   }
 
   document.getElementById("hud-name").textContent = playerState.name;
   document.getElementById("hud-fruit").textContent = playerState.fruitName;
-  document.getElementById("hud-swim").textContent = playerState.canSwim ? "Nuoto: SÌ (Acqua bassa OK)" : "Nuoto: NO (Fruttato)";
+  document.getElementById("hud-swim").textContent = playerState.canSwim ? "Nuoto: SÌ" : "Nuoto: NO";
   document.getElementById("creation-screen").style.display = "none";
   document.getElementById("game-screen").style.display = "block";
   initGame();
@@ -79,6 +83,18 @@ function checkCollision(nx, ny) {
       return true;
     }
   }
+
+  for (const e of enemies) {
+    if (e.defeated) continue;
+    const eLeft = e.x - e.w / 2;
+    const eRight = e.x + e.w / 2;
+    const eTop = e.y - e.h / 2;
+    const eBottom = e.y + e.h / 2;
+
+    if (pRight > eLeft && pLeft < eRight && pBottom > eTop && pTop < eBottom) {
+      return true;
+    }
+  }
   return false;
 }
 
@@ -99,6 +115,11 @@ function initGame() {
 }
 
 function update(dt) {
+  if (combatState.active) {
+    updateCombat(dt);
+    return;
+  }
+
   let vx = inputVec.x;
   let vy = inputVec.y;
 
@@ -125,6 +146,14 @@ function update(dt) {
     const nextY = playerState.y + vy * playerState.speed * dt;
     if (!checkCollision(playerState.x, nextY)) {
       playerState.y = nextY;
+    }
+
+    // Avvio automatico battaglia se si entra in contatto ravvicinato con un nemico
+    for (const enemy of enemies) {
+      if (!enemy.defeated && Math.hypot(playerState.x - enemy.x, playerState.y - enemy.y) < 34) {
+        startSeamlessBattle(enemy);
+        return;
+      }
     }
   } else {
     playerState.walkCycle = 0;
@@ -182,22 +211,85 @@ function drawPixelObject(obj) {
   ctx.restore();
 }
 
-function drawPlayer() {
+function drawEnemy(enemy) {
+  if (enemy.defeated) return;
+  const ex = enemy.x;
+  const ey = enemy.y;
+
+  ctx.save();
+  // Ombra
+  ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+  ctx.beginPath();
+  ctx.ellipse(ex, ey + 3, 15, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Cerchio rosso minaccia
+  ctx.strokeStyle = enemy.isBoss ? "#ff4d6d" : "#ff922b";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(ex, ey + 2, 18, 8, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  if (enemy.flashTimer > 0) {
+    ctx.globalAlpha = 0.5;
+  }
+
+  // Gambe
+  ctx.fillStyle = "#2b2d42";
+  ctx.fillRect(ex - 8, ey - 12, 6, 12);
+  ctx.fillRect(ex + 2, ey - 12, 6, 12);
+
+  // Braccia
+  ctx.fillStyle = "#e0a98f";
+  ctx.fillRect(ex - 15, ey - 28, 5, 13);
+  ctx.fillRect(ex + 10, ey - 28, 5, 13);
+
+  // Busto (Mantello viola per il Boss Higuma, marrone per i banditi)
+  ctx.fillStyle = enemy.isBoss ? "#5a189a" : "#6c584c";
+  ctx.fillRect(ex - 10, ey - 31, 20, 19);
+
+  // Testa
+  ctx.fillStyle = "#ffcdb2";
+  ctx.fillRect(ex - 8, ey - 45, 16, 14);
+
+  // Bandana / Cappello da Bandito
+  ctx.fillStyle = enemy.isBoss ? "#9d0208" : "#3a5a40";
+  ctx.fillRect(ex - 9, ey - 48, 18, 6);
+
+  // Spada al fianco
+  ctx.fillStyle = "#adb5bd";
+  ctx.fillRect(ex - 16, ey - 20, 3, 18);
+
+  // Etichetta nome sopra la testa
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 10px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(enemy.name, ex, ey - 54);
+
+  ctx.restore();
+}
+
+function drawPlayer(time) {
   const px = playerState.x;
   const py = playerState.y;
   const isMoving = playerState.walkCycle > 0;
   const swing = isMoving ? Math.sin(playerState.walkCycle) * 5 : 0;
   const bob = isMoving ? Math.abs(Math.sin(playerState.walkCycle)) * 2.5 : 0;
   const inWater = (px < 140 || px > WORLD.width - 140 || py < 120 || py > WORLD.height - 120);
+  const isAwakened = playerState.awakenedTurns > 0;
 
   ctx.save();
 
-  // Ombra a terra o cerchi d'acqua
+  if (playerState.flashTimer > 0) {
+    ctx.globalAlpha = 0.55;
+  }
+
+  // Ombra o increspatura acqua
   if (inWater) {
     ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(px, py + 2, 17 + Math.sin(performance.now() * 0.008) * 3, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(px, py + 2, 17 + Math.sin(time * 0.008) * 3, 8, 0, 0, Math.PI * 2);
     ctx.stroke();
   } else {
     ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
@@ -206,26 +298,32 @@ function drawPlayer() {
     ctx.fill();
   }
 
-  // Aura del Frutto / Haki
+  // Aura del Frutto / Haki (potenziata durante il Risveglio)
   ctx.strokeStyle = playerState.auraColor;
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = isAwakened ? 3 : 1.5;
   ctx.beginPath();
-  ctx.ellipse(px, py + 2, 16, 7, 0, 0, Math.PI * 2);
+  ctx.ellipse(px, py + 2, isAwakened ? 22 + Math.sin(time * 0.015) * 3 : 16, isAwakened ? 10 : 7, 0, 0, Math.PI * 2);
   ctx.stroke();
+
+  if (isAwakened) {
+    // Fiamme/Aura intorno al corpo durante trasformazione Dragoon/Frutto
+    ctx.fillStyle = playerState.auraColor + "44";
+    ctx.beginPath();
+    ctx.arc(px, py - 24, 26 + Math.sin(time * 0.02) * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   const bodyOffset = inWater ? 8 : 0;
 
-  // --- GAMBE E PANTALONCINI (visibili fuori dall'acqua) ---
+  // Gambe e pantaloncini
   if (!inWater) {
-    // Gamba sinistra
-    ctx.fillStyle = "#1d3557"; // Pantaloncini blu
+    ctx.fillStyle = "#1d3557";
     ctx.fillRect(px - 8, py - 14 - bob, 7, 6);
-    ctx.fillStyle = "#ffcdb2"; // Polpaccio
+    ctx.fillStyle = "#ffcdb2";
     ctx.fillRect(px - 7, py - 8 - bob + (swing > 0 ? -swing * 0.5 : 0), 5, 7);
-    ctx.fillStyle = "#8d5524"; // Sandalo
+    ctx.fillStyle = "#8d5524";
     ctx.fillRect(px - 8, py - 2 - bob + (swing > 0 ? -swing * 0.5 : 0), 6, 3);
 
-    // Gamba destra
     ctx.fillStyle = "#1d3557";
     ctx.fillRect(px + 1, py - 14 - bob, 7, 6);
     ctx.fillStyle = "#ffcdb2";
@@ -234,39 +332,36 @@ function drawPlayer() {
     ctx.fillRect(px + 2, py - 2 - bob + (swing < 0 ? swing * 0.5 : 0), 6, 3);
   }
 
-  // --- BRACCIO POSTERIORE ---
+  // Braccio posteriore
   ctx.fillStyle = "#e0a98f";
-  const backArmY = inWater ? (py - 22 + Math.sin(performance.now() * 0.012) * 4) : (py - 28 - bob - swing * 0.6);
+  const backArmY = inWater ? (py - 22 + Math.sin(time * 0.012) * 4) : (py - 28 - bob - swing * 0.6);
   ctx.fillRect(px - 14, backArmY, 5, 13);
 
-  // --- BUSTO (Gilet rosso pirata con bottoni gialli) ---
+  // Busto (Gilet rosso pirata)
   ctx.fillStyle = "#e63946";
   ctx.fillRect(px - 9, py - 30 - bob + bodyOffset, 18, 16 - (inWater ? 4 : 0));
-  // Petto scoperto al centro
   ctx.fillStyle = "#ffcdb2";
   ctx.fillRect(px - 2, py - 30 - bob + bodyOffset, 4, 14 - (inWater ? 4 : 0));
 
-  // --- BRACCIO ANTERIORE ---
+  // Braccio anteriore
   ctx.fillStyle = "#ffcdb2";
-  const frontArmY = inWater ? (py - 22 - Math.sin(performance.now() * 0.012) * 4) : (py - 28 - bob + swing * 0.6);
+  const frontArmY = inWater ? (py - 22 - Math.sin(time * 0.012) * 4) : (py - 28 - bob + swing * 0.6);
   ctx.fillRect(px + 9, frontArmY, 5, 13);
 
-  // --- TESTA ---
+  // Testa
   ctx.fillStyle = "#ffcdb2";
   ctx.fillRect(px - 8, py - 44 - bob + bodyOffset, 16, 14);
-
-  // Capelli neri
   ctx.fillStyle = "#1a1a1a";
   ctx.fillRect(px - 9, py - 44 - bob + bodyOffset, 18, 4);
 
-  // --- CAPPELLO DI PAGLIA ---
+  // Cappello di Paglia
   ctx.fillStyle = "#f4c430";
-  ctx.fillRect(px - 15, py - 46 - bob + bodyOffset, 30, 4); // Tesa
-  ctx.fillRect(px - 9, py - 52 - bob + bodyOffset, 18, 6);  // Cupola
+  ctx.fillRect(px - 15, py - 46 - bob + bodyOffset, 30, 4);
+  ctx.fillRect(px - 9, py - 52 - bob + bodyOffset, 18, 6);
   ctx.fillStyle = "#e63946";
-  ctx.fillRect(px - 9, py - 48 - bob + bodyOffset, 18, 2);  // Fascia rossa
+  ctx.fillRect(px - 9, py - 48 - bob + bodyOffset, 18, 2);
 
-  // Occhio orientato
+  // Occhio
   ctx.fillStyle = "#111";
   const eyeX = playerState.facing === 1 ? px + 2 : px - 5;
   ctx.fillRect(eyeX, py - 38 - bob + bodyOffset, 3, 3);
@@ -274,11 +369,58 @@ function drawPlayer() {
   ctx.restore();
 }
 
+function drawCombatOverlays() {
+  if (!combatState.active) return;
+
+  // Disegna anello QTE Addition sopra il bersaglio
+  if (combatState.qte.active && combatState.enemy) {
+    const q = combatState.qte;
+    const tx = combatState.enemy.x;
+    const ty = combatState.enemy.y - 24;
+
+    ctx.save();
+    // Cerchio fisso dorato/rosso
+    ctx.strokeStyle = q.isCounter ? "#ff4d6d" : "#f4c430";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(tx, ty, q.targetRadius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Cerchio convergente
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(tx, ty, Math.max(2, q.ringRadius), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Testi fluttuanti danni e combo
+  for (const ft of combatState.floatingTexts) {
+    ctx.save();
+    ctx.font = "900 14px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#000";
+    ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+    ctx.fillStyle = ft.color;
+    ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.restore();
+  }
+}
+
 function render(time) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  const camX = Math.floor(canvas.width / 2 - playerState.x);
-  const camY = Math.floor(canvas.height / 2 - playerState.y);
+  // In battaglia la telecamera si centra tra Capitano e Nemico
+  const focusX = (combatState.active && combatState.enemy)
+    ? (playerState.x + combatState.enemy.x) * 0.5
+    : playerState.x;
+  const focusY = (combatState.active && combatState.enemy)
+    ? (playerState.y + combatState.enemy.y) * 0.5 + 30
+    : playerState.y;
+
+  const camX = Math.floor(canvas.width / 2 - focusX);
+  const camY = Math.floor(canvas.height / 2 - focusY);
 
   ctx.save();
   ctx.translate(camX, camY);
@@ -309,15 +451,19 @@ function render(time) {
     }
   }
 
-  // 5. Y-Sorting 2.5D
+  // 5. Y-Sorting 2.5D (Oggetti, Nemici, Giocatore)
   const renderList = [
     ...obstacles.map(o => ({ y: o.y, draw: () => drawPixelObject(o) })),
-    { y: playerState.y, draw: () => drawPlayer() }
+    ...enemies.filter(e => !e.defeated).map(e => ({ y: e.y, draw: () => drawEnemy(e) })),
+    { y: playerState.y, draw: () => drawPlayer(time) }
   ];
   renderList.sort((a, b) => a.y - b.y);
   for (const item of renderList) {
     item.draw();
   }
+
+  // 6. Overlay QTE e Numeri di Danno
+  drawCombatOverlays();
 
   ctx.restore();
 }

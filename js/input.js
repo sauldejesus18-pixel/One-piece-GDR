@@ -1,11 +1,15 @@
-// Gestione Input Multi-Touch Indipendente (Joystick + Tasto Azione) e Tastiera
+// Gestione Input Multi-Touch Indipendente (Joystick + Tasto Azione + Tap QTE) e Tastiera
 let inputVec = { x: 0, y: 0 };
 const keys = {};
 
 window.addEventListener("keydown", e => {
   keys[e.code] = true;
   if (e.code === "Space" || e.code === "Enter" || e.code === "KeyE") {
-    triggerInteract();
+    if (typeof combatState !== "undefined" && combatState.active && combatState.qte.active) {
+      handleQteTap();
+    } else if (typeof combatState === "undefined" || !combatState.active) {
+      triggerInteract();
+    }
   }
 });
 window.addEventListener("keyup", e => {
@@ -41,7 +45,6 @@ function resetJoystick() {
   inputVec = { x: 0, y: 0 };
 }
 
-// Multi-touch: traccia solo il dito che ha toccato la levetta (changedTouches)
 joyZone.addEventListener("touchstart", e => {
   e.preventDefault();
   e.stopPropagation();
@@ -83,7 +86,6 @@ window.addEventListener("touchcancel", e => {
   }
 });
 
-// Supporto mouse sul joystick per test su desktop
 let mouseJoyActive = false;
 joyZone.addEventListener("mousedown", e => {
   mouseJoyActive = true;
@@ -107,6 +109,20 @@ function showDialog(text) {
 }
 
 function triggerInteract() {
+  if (typeof combatState !== "undefined" && combatState.active) return;
+
+  // Controlla se c'è un nemico vicino da sfidare
+  for (const enemy of enemies) {
+    if (!enemy.defeated) {
+      const dist = Math.hypot(playerState.x - enemy.x, playerState.y - enemy.y);
+      if (dist < 72) {
+        startSeamlessBattle(enemy);
+        return;
+      }
+    }
+  }
+
+  // Controlla forzieri e cartelli
   for (const obj of obstacles) {
     const dist = Math.hypot(playerState.x - obj.x, playerState.y - obj.y);
     if (dist < 64) {
@@ -126,10 +142,9 @@ function triggerInteract() {
       }
     }
   }
-  showDialog("Nessun oggetto interattivo nelle vicinanze.");
+  showDialog("Nessun oggetto o nemico nelle vicinanze.");
 }
 
-// Pulsante AZIONE indipendente dal dito del joystick
 actionBtn.addEventListener("touchstart", e => {
   e.preventDefault();
   e.stopPropagation();

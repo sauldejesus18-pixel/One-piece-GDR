@@ -35,22 +35,60 @@
     </div>
   </div>
 
-  <!-- SCHERMATA 2: ISOLA INIZIALE (OPEN WORLD 2.5D) -->
+  <!-- SCHERMATA 2: ISOLA INIZIALE + COMBATTIMENTO ATB SEAMLESS -->
   <div id="game-screen">
     <canvas id="game-canvas"></canvas>
+
     <div id="hud-top">
       <div><strong id="hud-name">Capitano</strong> • <span id="hud-fruit" class="badge">Nessun Frutto</span></div>
-      <div><span id="hud-swim">Nuoto: SÌ</span> • <strong style="color:#f4c430;">Berry: <span id="hud-berries">0</span></strong></div>
+      <div><span id="hud-swim">Nuoto: SÌ</span> • <strong style="color:#f4c430;">Berry: <span id="hud-berries">0</span></strong> • <span style="color:#ff758f;">Taglia: <span id="hud-bounty">0</span> B</span></div>
     </div>
-    <div id="dialog-box">Esplora l'Isola di Dawn! Avvicinati ai forzieri o al cartello e premi AZIONE.</div>
+
+    <div id="dialog-box">Esplora l'Isola di Dawn! Avvicinati ai Banditi o al Boss Higuma per combattere!</div>
+
+    <!-- CONTROLLI ESPLORAZIONE -->
     <div id="joystick-zone">
       <div id="joystick-knob"></div>
     </div>
     <div id="action-btn">AZIONE</div>
+
+    <!-- PANNELLO COMBATTIMENTO ATB (APPARE IN SCONTRO) -->
+    <div id="combat-hud">
+      <div class="bars-row">
+        <div class="unit-card">
+          <div style="display:flex;justify-content:space-between;">
+            <strong id="c-player-name">Capitano</strong>
+            <span id="c-player-hp-text">120/120</span>
+          </div>
+          <div class="bar-track"><div id="c-player-hp-bar" class="bar-fill-hp" style="width:100%"></div></div>
+          <div class="bar-track"><div id="c-player-atb-bar" class="bar-fill-atb" style="width:0%"></div></div>
+          <div class="bar-track"><div id="c-player-sp-bar" class="bar-fill-sp" style="width:0%"></div></div>
+        </div>
+        <div class="unit-card">
+          <div style="display:flex;justify-content:space-between;">
+            <strong id="c-enemy-name" style="color:#ff758f;">Nemico</strong>
+            <span id="c-enemy-hp-text">75/75</span>
+          </div>
+          <div class="bar-track"><div id="c-enemy-hp-bar" class="bar-fill-hp" style="width:100%"></div></div>
+          <div class="bar-track"><div id="c-enemy-atb-bar" class="bar-fill-atb" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="combat-actions">
+        <button id="btn-attack" class="c-btn" disabled>ATTACCO (QTE)</button>
+        <button id="btn-special" class="c-btn" disabled>COLPO HAKI</button>
+        <button id="btn-awaken" class="c-btn" disabled>RISVEGLIO (100 SP)</button>
+      </div>
+    </div>
+
+    <!-- AREA TAP A SCHERMO INTERO PER LE ADDITION QTE -->
+    <div id="qte-tap-zone">
+      <div id="qte-banner" class="qte-banner">TOCCA QUANDO L'ANELLO ENTRA NEL CERCHIO!</div>
+    </div>
   </div>
 
   <script src="js/data.js"></script>
   <script src="js/input.js"></script>
+  <script src="js/combat.js"></script>
   <script src="js/engine.js"></script>
 </body>
 </html>
