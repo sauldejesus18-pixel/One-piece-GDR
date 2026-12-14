@@ -1,0 +1,223 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+body {
+  background-color: #0b192c;
+  color: #fff;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  overflow: hidden;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* SCHERMATA CREAZIONE PERSONAGGIO */
+#creation-screen {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, #16325b 0%, #091526 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  z-index: 20;
+}
+
+.panel {
+  background: rgba(15, 28, 48, 0.95);
+  border: 3px solid #f4c430;
+  border-radius: 12px;
+  padding: 20px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+}
+
+.panel h1 {
+  text-align: center;
+  color: #f4c430;
+  font-size: 1.4rem;
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  color: #a8c7fa;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+input, select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 2px solid #2c4c7e;
+  background: #0d1b30;
+  color: #fff;
+  font-size: 0.95rem;
+  outline: none;
+  touch-action: auto;
+  user-select: auto;
+  -webkit-user-select: auto;
+}
+
+input:focus, select:focus {
+  border-color: #f4c430;
+}
+
+#fruit-desc {
+  background: rgba(244, 196, 48, 0.1);
+  border-left: 4px solid #f4c430;
+  padding: 10px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #e2e8f0;
+  border-radius: 4px;
+  margin-bottom: 16px;
+  min-height: 58px;
+}
+
+button.primary-btn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(180deg, #f4c430 0%, #d49b10 100%);
+  color: #111;
+  font-weight: 900;
+  font-size: 1rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  text-transform: uppercase;
+  box-shadow: 0 4px 0 #8a6204;
+}
+
+button.primary-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #8a6204;
+}
+
+/* SCHERMATA DI GIOCO */
+#game-screen {
+  display: none;
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* HUD SUPERIORE */
+#hud-top {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  background: rgba(11, 25, 44, 0.85);
+  border: 2px solid #f4c430;
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  pointer-events: none;
+}
+
+.badge {
+  background: #1e3a63;
+  padding: 3px 8px;
+  border-radius: 4px;
+  color: #f4c430;
+  font-weight: bold;
+}
+
+/* BOX DIALOGHI */
+#dialog-box {
+  position: absolute;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 520px;
+  background: rgba(11, 25, 44, 0.92);
+  border: 2px solid #fff;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.88rem;
+  text-align: center;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+/* CONTROLLI TOUCH MOBILE */
+#joystick-zone {
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#joystick-knob {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe066 0%, #d49b10 100%);
+  border: 2px solid #fff;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  position: relative;
+  pointer-events: none;
+}
+
+#action-btn {
+  position: absolute;
+  bottom: 36px;
+  right: 28px;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e63946 0%, #9b1b26 100%);
+  border: 3px solid #f4c430;
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.85rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.6);
+  cursor: pointer;
+}
+
+#action-btn:active {
+  transform: scale(0.92);
+}

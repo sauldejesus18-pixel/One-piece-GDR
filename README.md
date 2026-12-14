@@ -1,19 +1,16 @@
-# One Piece JRPG Prototype (Godot 4)
+# Monopezzo DDR - JRPG Open World (HTML5 / Mobile Ready)
 
-Prototipo giocabile per smartphone (Android/iOS) e PC ispirato a *One Piece* (mondo, Frutti del Diavolo, Haki) con estetica 2.5D/pixel art in stile *Chrono Trigger* / *Sea of Stars*.
+Prototipo giocabile direttamente dal browser su smartphone e PC, ispirato a **One Piece** (Creazione Capitano a 3 Vie: Senza Frutto, Frutto Canonico, Frutto Inedito Evolutivo) con estetica 2.5D pixel art in stile **Chrono Trigger / Sea of Stars**.
 
-## Contenuto del Prototipo (Isola 1)
-- **Creazione Personaggio a 3 Vie (`CharacterCreation.tscn`):**
-  1. *Senza Frutto:* Può nuotare ed esplorare l'acqua alta, progressione rapida nell'Haki.
-  2. *Frutto Canonico:* Scelta tra *Gomu Gomu*, *Mera Mera*, *Goro Goro* o *Tori Tori (Fenice)*.
-  3. *Frutto Inedito (Evolutivo):* *Kuro-Kuro (Gravità/Ombra)* o *Kessho-Kessho (Cristallo)* che evolve in 3 stadi durante la storia.
-- **Isola Iniziale (`StarterIsland.tscn`):**
-  - Movimento fluido a 8 direzioni con **Joystick Virtuale Touch** (e supporto tastiera WASD/Frecce su PC).
-  - **Collisioni fisiche solide (`StaticBody2D` + `CharacterBody2D`):** Il personaggio non attraversa rocce, alberi, casse, edifici o il mare profondo (a meno che non sia *Senza Frutto* nei guadi).
-  - **Y-Sorting 2.5D:** Profondità visiva tra personaggio, alberi e oggetti.
-  - **Interazione Contestuale:** Pulsante azione per esaminare forzieri e oggetti sull'isola.
+## Struttura del Progetto
+- `index.html`: Schermata principale (Creazione del Capitano + Canvas di gioco + Controlli Touch).
+- `css/style.css`: Stile responsivo ottimizzato per schermi mobile e desktop.
+- `js/data.js`: Database dei Frutti del Diavolo, statistiche iniziali e configurazione dell'Isola di Dawn.
+- `js/input.js`: Gestione Joystick Virtuale Touch, pulsante Azione e controlli da tastiera.
+- `js/engine.js`: Motore 2.5D con Y-Sorting, telecamera dinamica, collisioni solide e rendering pixel art.
+- `.nojekyll`: Configurazione per l'avvio immediato su GitHub Pages.
 
-## Come Avviare su Godot 4
-1. Estrai lo ZIP e apri **Godot Engine 4.3+**.
-2. Clicca su **Importa** e seleziona il file `project.godot`.
-3. Premi **F5** (o il tasto Play) per avviare il gioco.
+## Come Giocare Online (GitHub Pages)
+1. Carica tutti i file contenuti in questa cartella nella pagina principale (root) del tuo repository GitHub.
+2. Vai su **Settings > Pages** e imposta *Source* su **Deploy from a branch** (`main` / `/(root)`).
+3. Apri il link del tuo sito GitHub Pages dal telefono per iniziare l'avventura!

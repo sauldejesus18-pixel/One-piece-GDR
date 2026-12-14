@@ -1,0 +1,294 @@
+// Logica Creazione Personaggio, Collisioni Solide e Motore Rendering 2.5D
+const catSelect = document.getElementById("fruit-category");
+const fruitGroup = document.getElementById("fruit-select-group");
+const fruitSelect = document.getElementById("fruit-choice");
+const fruitDesc = document.getElementById("fruit-desc");
+
+function updateCreationUI() {
+  const cat = catSelect.value;
+  fruitSelect.innerHTML = "";
+  if (cat === "NONE") {
+    fruitGroup.style.display = "none";
+    fruitDesc.innerHTML = "<strong>Senza Frutto:</strong> Puoi nuotare liberamente nell'acqua bassa intorno all'isola e padroneggi prima i 3 tipi di Haki.";
+  } else {
+    fruitGroup.style.display = "block";
+    FRUITS[cat].forEach((f, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = f.name;
+      fruitSelect.appendChild(opt);
+    });
+    updateFruitDescription();
+  }
+}
+
+function updateFruitDescription() {
+  const cat = catSelect.value;
+  if (cat === "NONE") return;
+  const f = FRUITS[cat][fruitSelect.value];
+  fruitDesc.innerHTML = `<strong>${f.name}:</strong> ${f.desc}`;
+}
+
+catSelect.addEventListener("change", updateCreationUI);
+fruitSelect.addEventListener("change", updateFruitDescription);
+
+document.getElementById("start-game-btn").addEventListener("click", () => {
+  const rawName = document.getElementById("captain-name").value.trim();
+  playerState.name = rawName || "Capitano";
+  playerState.category = catSelect.value;
+
+  if (playerState.category === "NONE") {
+    playerState.fruitName = "Nessun Frutto (Haki)";
+    playerState.canSwim = true;
+    playerState.auraColor = "#ffd43b";
+  } else {
+    const f = FRUITS[playerState.category][fruitSelect.value];
+    playerState.fruitName = f.name;
+    playerState.canSwim = false;
+    playerState.auraColor = f.color;
+  }
+
+  document.getElementById("hud-name").textContent = playerState.name;
+  document.getElementById("hud-fruit").textContent = playerState.fruitName;
+  document.getElementById("hud-swim").textContent = playerState.canSwim ? "Nuoto: SÌ (Acqua bassa OK)" : "Nuoto: NO (Fruttato)";
+  document.getElementById("creation-screen").style.display = "none";
+  document.getElementById("game-screen").style.display = "block";
+  initGame();
+});
+
+// Controllo collisioni solide
+function checkCollision(nx, ny) {
+  const halfW = playerState.w / 2;
+  const halfH = playerState.h / 2;
+  const pLeft = nx - halfW;
+  const pRight = nx + halfW;
+  const pTop = ny - halfH;
+  const pBottom = ny + halfH;
+
+  // Limite mare: chi ha mangiato un Frutto si ferma sul bagnasciuga (140px), chi è Senza Frutto può guadare (60px)
+  const margin = playerState.canSwim ? 60 : 140;
+  if (pLeft < margin || pRight > WORLD.width - margin || pTop < margin || pBottom > WORLD.height - margin) {
+    return true;
+  }
+
+  for (const obj of obstacles) {
+    const oLeft = obj.x - obj.w / 2;
+    const oRight = obj.x + obj.w / 2;
+    const oTop = obj.y - obj.h / 2;
+    const oBottom = obj.y + obj.h / 2;
+
+    if (pRight > oLeft && pLeft < oRight && pBottom > oTop && pTop < oBottom) {
+      return true;
+    }
+  }
+  return false;
+}
+
+const canvas = document.getElementById("game-canvas");
+const ctx = canvas.getContext("2d");
+let lastTime = 0;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+
+function initGame() {
+  resizeCanvas();
+  lastTime = performance.now();
+  requestAnimationFrame(gameLoop);
+}
+
+function update(dt) {
+  let vx = inputVec.x;
+  let vy = inputVec.y;
+
+  if (keys["ArrowLeft"] || keys["KeyA"]) vx = -1;
+  if (keys["ArrowRight"] || keys["KeyD"]) vx = 1;
+  if (keys["ArrowUp"] || keys["KeyW"]) vy = -1;
+  if (keys["ArrowDown"] || keys["KeyS"]) vy = 1;
+
+  const len = Math.hypot(vx, vy);
+  if (len > 1) {
+    vx /= len;
+    vy /= len;
+  }
+
+  if (len > 0.05) {
+    if (vx < -0.1) playerState.facing = -1;
+    if (vx > 0.1) playerState.facing = 1;
+    playerState.walkCycle += dt * 10;
+
+    // Scivolamento fluido lungo gli ostacoli (asse X e asse Y separati)
+    const nextX = playerState.x + vx * playerState.speed * dt;
+    if (!checkCollision(nextX, playerState.y)) {
+      playerState.x = nextX;
+    }
+    const nextY = playerState.y + vy * playerState.speed * dt;
+    if (!checkCollision(playerState.x, nextY)) {
+      playerState.y = nextY;
+    }
+  } else {
+    playerState.walkCycle = 0;
+  }
+}
+
+function drawPixelObject(obj) {
+  ctx.save();
+  ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+  ctx.beginPath();
+  ctx.ellipse(obj.x, obj.y + 4, obj.w * 0.55, obj.h * 0.45, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (obj.type === "rock") {
+    ctx.fillStyle = "#6c757d";
+    ctx.fillRect(obj.x - 22, obj.y - 30, 44, 34);
+    ctx.fillStyle = "#adb5bd";
+    ctx.fillRect(obj.x - 18, obj.y - 26, 30, 12);
+    ctx.strokeStyle = "#343a40";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(obj.x - 22, obj.y - 30, 44, 34);
+  } else if (obj.type === "tree") {
+    ctx.fillStyle = "#6f4e37";
+    ctx.fillRect(obj.x - 9, obj.y - 26, 18, 28);
+    ctx.fillStyle = "#1b4332";
+    ctx.beginPath();
+    ctx.arc(obj.x, obj.y - 46, 32, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#2d6a4f";
+    ctx.beginPath();
+    ctx.arc(obj.x - 4, obj.y - 50, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#40916c";
+    ctx.beginPath();
+    ctx.arc(obj.x - 8, obj.y - 56, 16, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (obj.type === "chest") {
+    ctx.fillStyle = obj.opened ? "#5c4033" : "#b8860b";
+    ctx.fillRect(obj.x - 17, obj.y - 22, 34, 24);
+    ctx.strokeStyle = "#3d2516";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(obj.x - 17, obj.y - 22, 34, 24);
+    if (!obj.opened) {
+      ctx.fillStyle = "#ffd43b";
+      ctx.fillRect(obj.x - 4, obj.y - 13, 8, 8);
+    }
+  } else if (obj.type === "sign") {
+    ctx.fillStyle = "#5c4033";
+    ctx.fillRect(obj.x - 3, obj.y - 16, 6, 18);
+    ctx.fillStyle = "#a47148";
+    ctx.fillRect(obj.x - 14, obj.y - 30, 28, 16);
+    ctx.strokeStyle = "#3d2516";
+    ctx.strokeRect(obj.x - 14, obj.y - 30, 28, 16);
+  }
+  ctx.restore();
+}
+
+function drawPlayer() {
+  const px = playerState.x;
+  const py = playerState.y;
+  const bob = Math.abs(Math.sin(playerState.walkCycle)) * 3;
+  const inWater = (px < 140 || px > WORLD.width - 140 || py < 120 || py > WORLD.height - 120);
+
+  ctx.save();
+  if (inWater) {
+    ctx.strokeStyle = "rgba(255,255,255,0.7)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(px, py + 2, 16 + Math.sin(performance.now() * 0.008) * 3, 8, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
+    ctx.beginPath();
+    ctx.ellipse(px, py + 3, 13, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Aura del Frutto / Haki
+  ctx.strokeStyle = playerState.auraColor;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(px, py + 2, 15, 7, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const bodyOffset = inWater ? 6 : 0;
+
+  // Gilet pirata
+  ctx.fillStyle = "#e63946";
+  ctx.fillRect(px - 10, py - 26 - bob + bodyOffset, 20, 18 - bodyOffset);
+
+  // Viso
+  ctx.fillStyle = "#ffcdb2";
+  ctx.fillRect(px - 8, py - 40 - bob + bodyOffset, 16, 14);
+
+  // Cappello di Paglia
+  ctx.fillStyle = "#f4c430";
+  ctx.fillRect(px - 14, py - 43 - bob + bodyOffset, 28, 4);
+  ctx.fillRect(px - 9, py - 49 - bob + bodyOffset, 18, 6);
+  ctx.fillStyle = "#e63946";
+  ctx.fillRect(px - 9, py - 45 - bob + bodyOffset, 18, 2);
+
+  // Occhio
+  ctx.fillStyle = "#111";
+  const eyeX = playerState.facing === 1 ? px + 2 : px - 6;
+  ctx.fillRect(eyeX, py - 35 - bob + bodyOffset, 3, 3);
+
+  ctx.restore();
+}
+
+function render(time) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const camX = Math.floor(canvas.width / 2 - playerState.x);
+  const camY = Math.floor(canvas.height / 2 - playerState.y);
+
+  ctx.save();
+  ctx.translate(camX, camY);
+
+  // 1. Oceano Profondo
+  ctx.fillStyle = "#124e78";
+  ctx.fillRect(-600, -600, WORLD.width + 1200, WORLD.height + 1200);
+
+  // 2. Acqua Bassa
+  const waveShift = Math.sin(time * 0.003) * 4;
+  ctx.fillStyle = "#2b9eb3";
+  ctx.fillRect(60 - waveShift, 60 - waveShift, WORLD.width - 120 + waveShift * 2, WORLD.height - 120 + waveShift * 2);
+
+  // 3. Spiaggia
+  ctx.fillStyle = "#f2d492";
+  ctx.fillRect(WORLD.islandRect.x, WORLD.islandRect.y, WORLD.islandRect.w, WORLD.islandRect.h);
+
+  // 4. Prato Centrale
+  ctx.fillStyle = "#52b788";
+  ctx.fillRect(WORLD.grassRect.x, WORLD.grassRect.y, WORLD.grassRect.w, WORLD.grassRect.h);
+
+  // Dettagli erba
+  ctx.fillStyle = "#40916c";
+  for (let gx = 240; gx < 960; gx += 90) {
+    for (let gy = 210; gy < 600; gy += 80) {
+      ctx.fillRect(gx, gy, 8, 4);
+      ctx.fillRect(gx + 12, gy + 18, 6, 4);
+    }
+  }
+
+  // 5. Y-Sorting 2.5D
+  const renderList = [
+    ...obstacles.map(o => ({ y: o.y, draw: () => drawPixelObject(o) })),
+    { y: playerState.y, draw: () => drawPlayer() }
+  ];
+  renderList.sort((a, b) => a.y - b.y);
+  for (const item of renderList) {
+    item.draw();
+  }
+
+  ctx.restore();
+}
+
+function gameLoop(now) {
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+  update(dt);
+  render(now);
+  requestAnimationFrame(gameLoop);
+}

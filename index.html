@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Monopezzo DDR - JRPG Open World</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- SCHERMATA 1: CREAZIONE PERSONAGGIO -->
+  <div id="creation-screen">
+    <div class="panel">
+      <h1>Creazione Capitano Pirata</h1>
+      <div class="form-group">
+        <label for="captain-name">Nome del Capitano</label>
+        <input type="text" id="captain-name" placeholder="Es. Monkey D. Kael" maxlength="20">
+      </div>
+      <div class="form-group">
+        <label for="fruit-category">Scegli la tua Via</label>
+        <select id="fruit-category">
+          <option value="NONE">1. Senza Frutto (Nuoto + Maestro Haki)</option>
+          <option value="CANONICAL">2. Frutto Canonico (Poteri Classici)</option>
+          <option value="CUSTOM">3. Frutto Inedito (Evolve con la Storia)</option>
+        </select>
+      </div>
+      <div class="form-group" id="fruit-select-group" style="display:none;">
+        <label for="fruit-choice">Seleziona il Frutto del Diavolo</label>
+        <select id="fruit-choice"></select>
+      </div>
+      <div id="fruit-desc">
+        <strong>Senza Frutto:</strong> Nessuna debolezza all'acqua (puoi nuotare nei guadi e in mare basso) e progressione rapida nell'Haki.
+      </div>
+      <button class="primary-btn" id="start-game-btn">Salpa verso l'Isola di Dawn</button>
+    </div>
+  </div>
+
+  <!-- SCHERMATA 2: ISOLA INIZIALE (OPEN WORLD 2.5D) -->
+  <div id="game-screen">
+    <canvas id="game-canvas"></canvas>
+    <div id="hud-top">
+      <div><strong id="hud-name">Capitano</strong> • <span id="hud-fruit" class="badge">Nessun Frutto</span></div>
+      <div><span id="hud-swim">Nuoto: SÌ</span> • <strong style="color:#f4c430;">Berry: <span id="hud-berries">0</span></strong></div>
+    </div>
+    <div id="dialog-box">Esplora l'Isola di Dawn! Avvicinati ai forzieri o al cartello e premi AZIONE.</div>
+    <div id="joystick-zone">
+      <div id="joystick-knob"></div>
+    </div>
+    <div id="action-btn">AZIONE</div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/engine.js"></script>
+</body>
+</html>
