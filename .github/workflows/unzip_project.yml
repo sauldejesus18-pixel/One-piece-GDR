@@ -1,0 +1,40 @@
+name: Estrai ZIP Progetto Godot
+on:
+  push:
+    paths:
+      - '**.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip-files:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica il repository
+        uses: actions/checkout@v4
+
+      - name: Estrai archivio ZIP nella root
+        run: |
+          for z in *.zip; do
+            if [ -f "$z" ]; then
+              unzip -o "$z" -d temp_extract
+              # Sposta il contenuto della sottocartella onepiece-jrpg-prototype nella root
+              if [ -d "temp_extract/onepiece-jrpg-prototype" ]; then
+                cp -rf temp_extract/onepiece-jrpg-prototype/. .
+              else
+                cp -rf temp_extract/. .
+              fi
+              rm -rf temp_extract "$z"
+            fi
+          done
+
+      - name: Salva i file estratti su GitHub
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add -A
+          git commit -m "Estrazione automatica progetto Godot da ZIP" || exit 0
+          git push
+          
