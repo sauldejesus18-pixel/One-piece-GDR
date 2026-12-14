@@ -15,15 +15,16 @@ jobs:
       - name: Scarica il repository
         uses: actions/checkout@v4
 
-      - name: Estrai archivio ZIP nella root
+      - name: Estrai archivio ZIP nella root (esclusi workflow)
         run: |
           for z in *.zip; do
             if [ -f "$z" ]; then
               unzip -o "$z" -d temp_extract
-              # Sposta il contenuto della sottocartella onepiece-jrpg-prototype nella root
               if [ -d "temp_extract/onepiece-jrpg-prototype" ]; then
+                rm -rf temp_extract/onepiece-jrpg-prototype/.github
                 cp -rf temp_extract/onepiece-jrpg-prototype/. .
               else
+                rm -rf temp_extract/.github
                 cp -rf temp_extract/. .
               fi
               rm -rf temp_extract "$z"
@@ -37,4 +38,3 @@ jobs:
           git add -A
           git commit -m "Estrazione automatica progetto Godot da ZIP" || exit 0
           git push
-          
