@@ -31,14 +31,14 @@ html, body {
 }
 
 .panel {
-  background: linear-gradient(180deg, #162a45 0%, #0d1a2d 100%);
+  background: linear-gradient(180deg, #1b3250 0%, #0d1a2d 100%);
   border: 3px solid #e6b84c;
   outline: 2px solid #2b1d0e;
   border-radius: 8px;
   padding: 20px;
   width: 100%;
   max-width: 480px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 0 0 2px #4a6b94;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.85), inset 0 0 0 2px #5277a3;
 }
 
 .panel h1 {
@@ -139,43 +139,63 @@ canvas {
   right: 10px;
   background: linear-gradient(180deg, #1b314e 0%, #0e1c30 100%);
   border: 2px solid #e6b84c;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.65), inset 0 0 0 2px #4c6d96;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.75), inset 0 0 0 2px #5277a3;
   border-radius: 6px;
-  padding: 7px 11px;
+  padding: 7px 10px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 4px;
-  font-size: 0.78rem;
-  pointer-events: none;
+  gap: 5px;
+  font-size: 0.76rem;
   z-index: 8;
   text-shadow: 1px 1px 0 #000;
+}
+
+.hud-info {
+  pointer-events: none;
 }
 
 .badge {
   background: #274770;
   border: 1px solid #6b93c4;
-  padding: 1px 7px;
+  padding: 1px 6px;
   border-radius: 4px;
   color: #ffd43b;
   font-weight: bold;
 }
 
+.equip-btn {
+  background: linear-gradient(180deg, #3b6998 0%, #234163 100%);
+  border: 1px solid #f4c430;
+  color: #ffe066;
+  font-weight: 800;
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  pointer-events: auto;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.equip-btn:active {
+  transform: scale(0.95);
+}
+
 /* BOX DIALOGHI / FEEDBACK */
 #dialog-box {
   position: absolute;
-  top: 66px;
+  top: 68px;
   left: 50%;
   transform: translateX(-50%);
   width: 92%;
   max-width: 520px;
   background: linear-gradient(180deg, #192d48 0%, #0d192b 100%);
   border: 2px solid #d4af37;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.65), inset 0 0 0 2px #4c6d96;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.75), inset 0 0 0 2px #5277a3;
   border-radius: 6px;
   padding: 8px 12px;
-  font-size: 0.84rem;
+  font-size: 0.83rem;
   text-align: center;
   color: #f8f9fa;
   pointer-events: none;
@@ -247,7 +267,7 @@ canvas {
   max-width: 500px;
   background: linear-gradient(180deg, #162942 0%, #0b1626 100%);
   border: 2px solid #e6b84c;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.85), inset 0 0 0 2px #4c6d96;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.85), inset 0 0 0 2px #5277a3;
   border-radius: 8px;
   padding: 12px;
   z-index: 15;

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Monopezzo DDR - JRPG Open World</title>
-  <link rel="stylesheet" href="css/style.css?v=1.4">
+  <link rel="stylesheet" href="css/style.css?v=1.6">
 </head>
 <body>
 
@@ -40,11 +40,12 @@
     <canvas id="game-canvas"></canvas>
 
     <div id="hud-top">
-      <div><strong id="hud-name">Capitano</strong> • <span id="hud-fruit" class="badge">Nessun Frutto</span></div>
-      <div><span id="hud-swim">Nuoto: SÌ</span> • <strong style="color:#f4c430;">Berry: <span id="hud-berries">0</span></strong> • <span style="color:#ff758f;">Taglia: <span id="hud-bounty">0</span> B</span></div>
+      <div class="hud-info"><strong id="hud-name">Capitano</strong> • <span id="hud-fruit" class="badge">Nessun Frutto</span></div>
+      <div class="hud-info"><span id="hud-swim">Nuoto: SÌ</span> • <strong style="color:#f4c430;">Berry: <span id="hud-berries">0</span></strong> • <span style="color:#ff758f;">Taglia: <span id="hud-bounty">0</span> B</span></div>
+      <button id="equip-toggle-btn" class="equip-btn">Arma: Nessuna</button>
     </div>
 
-    <div id="dialog-box">Esplora l'Isola di Dawn! Avvicinati ai Banditi o al Boss Higuma per combattere!</div>
+    <div id="dialog-box">Esplora l'Isola di Dawn! Apri i forzieri o sfida i Banditi e il Boss Higuma!</div>
 
     <!-- CONTROLLI ESPLORAZIONE -->
     <div id="joystick-zone">
@@ -86,10 +87,10 @@
     </div>
   </div>
 
-  <script src="js/sprites.js?v=1.4"></script>
-  <script src="js/data.js?v=1.4"></script>
-  <script src="js/input.js?v=1.4"></script>
-  <script src="js/combat.js?v=1.4"></script>
-  <script src="js/engine.js?v=1.4"></script>
+  <script src="js/sprites.js?v=1.6"></script>
+  <script src="js/data.js?v=1.6"></script>
+  <script src="js/input.js?v=1.6"></script>
+  <script src="js/combat.js?v=1.6"></script>
+  <script src="js/engine.js?v=1.6"></script>
 </body>
 </html>

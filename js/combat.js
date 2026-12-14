@@ -1,4 +1,4 @@
-// Sistema di Combattimento Seamless ATB + Addition QTE + Animazioni Visive Frutto & Haki
+// Sistema di Combattimento Seamless ATB + Addition QTE + Bonus Arma Equipaggiata + Animazioni Frutto/Haki
 const combatState = {
   active: false,
   enemy: null,
@@ -30,7 +30,7 @@ const qteBanner = document.getElementById("qte-banner");
 function spawnFloatingText(x, y, text, color) {
   combatState.floatingTexts.push({
     x: x,
-    y: y - 48,
+    y: y - 54,
     text: text,
     color: color,
     life: 1.15
@@ -43,7 +43,7 @@ function spawnParticles(x, y, color, count, speedScale = 1) {
     const spd = (40 + Math.random() * 110) * speedScale;
     combatState.particles.push({
       x: x,
-      y: y - 20,
+      y: y - 24,
       vx: Math.cos(angle) * spd,
       vy: Math.sin(angle) * spd - 20,
       size: 2 + Math.random() * 4,
@@ -56,12 +56,12 @@ function spawnParticles(x, y, color, count, speedScale = 1) {
 
 function triggerAttackAnimation(isSpecial, isParry = false, comboStep = 1) {
   if (!combatState.enemy) return;
-  const sx = playerState.x + 12;
-  const sy = playerState.y - 22;
+  const sx = playerState.x + 14;
+  const sy = playerState.y - 26;
   const tx = combatState.enemy.x;
-  const ty = combatState.enemy.y - 22;
+  const ty = combatState.enemy.y - 26;
 
-  playerState.lungeOffsetX = isParry ? -8 : 18;
+  playerState.lungeOffsetX = isParry ? -8 : 20;
 
   if (isParry) {
     combatState.vfxList.push({
@@ -72,6 +72,16 @@ function triggerAttackAnimation(isSpecial, isParry = false, comboStep = 1) {
     spawnParticles(sx + 8, playerState.y, "#4cc9f0", 14, 0.9);
     spawnParticles(sx + 8, playerState.y, "#111111", 10, 0.8);
     return;
+  }
+
+  // Se ha un'arma equipaggiata, aggiunge un fendente luminoso al colpo!
+  if (playerState.equippedWeapon) {
+    combatState.vfxList.push({
+      kind: "WEAPON_SLASH",
+      sx: sx, sy: sy, tx: tx, ty: ty,
+      isSpecial: isSpecial,
+      life: 0.28, maxLife: 0.28
+    });
   }
 
   const useHaki = (playerState.category === "NONE") || isSpecial || (playerState.awakenedTurns > 0);
@@ -144,7 +154,7 @@ function startSeamlessBattle(enemy) {
   combatState.particles = [];
   resetJoystick();
 
-  playerState.x = enemy.x - 76;
+  playerState.x = enemy.x - 84;
   playerState.y = enemy.y;
   playerState.lungeOffsetX = 0;
   playerState.facing = 1;
@@ -193,8 +203,8 @@ function endSeamlessBattle(victory) {
     showDialog(`VITTORIA! Sconfitto ${e.name}! +${e.berriesReward.toLocaleString("it-IT")} Berry | Taglia: ${playerState.bounty.toLocaleString("it-IT")} B!`);
   } else {
     playerState.hp = playerState.maxHp;
-    playerState.x = 600;
-    playerState.y = 430;
+    playerState.x = 560;
+    playerState.y = 440;
     if (combatState.enemy) combatState.enemy.hp = combatState.enemy.maxHp;
     showDialog("Sei stato sconfitto! Ti sei ripreso al centro dell'Isola di Dawn.");
   }
@@ -302,7 +312,8 @@ function finishAdditionQTE() {
     triggerAttackAnimation(false, false, 1);
   }
 
-  const baseAtk = playerState.awakenedTurns > 0 ? 24 : 15;
+  const weaponBonus = playerState.equippedWeapon ? 6 : 0;
+  const baseAtk = (playerState.awakenedTurns > 0 ? 24 : 15) + weaponBonus;
   const totalDamage = Math.round(baseAtk * q.damageMult);
   e.hp -= totalDamage;
   e.flashTimer = 0.25;
@@ -349,7 +360,8 @@ btnSpecial.addEventListener("click", () => {
 
   triggerAttackAnimation(true, false, 5);
 
-  const dmg = wasAwakened ? 62 : 38;
+  const weaponBonus = playerState.equippedWeapon ? 8 : 0;
+  const dmg = (wasAwakened ? 62 : 38) + weaponBonus;
   e.hp -= dmg;
   e.flashTimer = 0.35;
 
@@ -461,7 +473,7 @@ function updateCombat(dt) {
     e.atb += e.atbSpeed * dt;
     if (e.atb >= 100) {
       e.atb = 0;
-      e.lungeOffsetX = -16;
+      e.lungeOffsetX = -18;
       const dmg = Math.max(4, e.atk - (playerState.awakenedTurns > 0 ? 5 : 0));
       playerState.hp -= dmg;
       playerState.flashTimer = 0.22;

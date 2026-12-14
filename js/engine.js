@@ -1,4 +1,4 @@
-// Logica Creazione Personaggio, Collisioni Solide, Rendering 16-bit SNES e Animazioni Frutto/Haki
+// Logica Creazione Personaggio, Collisioni Solide, Rendering 16-bit SNES e Arma Condizionale
 const catSelect = document.getElementById("fruit-category");
 const fruitGroup = document.getElementById("fruit-select-group");
 const fruitSelect = document.getElementById("fruit-choice");
@@ -57,6 +57,7 @@ document.getElementById("start-game-btn").addEventListener("click", () => {
   document.getElementById("hud-name").textContent = playerState.name;
   document.getElementById("hud-fruit").textContent = playerState.fruitName;
   document.getElementById("hud-swim").textContent = playerState.canSwim ? "Nuoto: SÌ" : "Nuoto: NO";
+  updateEquipHUD();
   document.getElementById("creation-screen").style.display = "none";
   document.getElementById("game-screen").style.display = "block";
   initGame();
@@ -70,7 +71,7 @@ function checkCollision(nx, ny) {
   const pTop = ny - halfH;
   const pBottom = ny + halfH;
 
-  const margin = playerState.canSwim ? 60 : 140;
+  const margin = playerState.canSwim ? 65 : 145;
   if (pLeft < margin || pRight > WORLD.width - margin || pTop < margin || pBottom > WORLD.height - margin) {
     return true;
   }
@@ -153,7 +154,7 @@ function update(dt) {
     }
 
     for (const enemy of enemies) {
-      if (!enemy.defeated && Math.hypot(playerState.x - enemy.x, playerState.y - enemy.y) < 36) {
+      if (!enemy.defeated && Math.hypot(playerState.x - enemy.x, playerState.y - enemy.y) < 38) {
         startSeamlessBattle(enemy);
         return;
       }
@@ -179,10 +180,12 @@ function drawPixelObject(obj) {
   ctx.save();
   if (obj.type === "rock" && PIXEL_ART.rock) {
     ctx.drawImage(PIXEL_ART.rock, Math.floor(obj.x - PIXEL_ART.rock.width / 2), Math.floor(obj.y - PIXEL_ART.rock.height + 6));
-  } else if (obj.type === "treeBig" && PIXEL_ART.treeBig) {
-    ctx.drawImage(PIXEL_ART.treeBig, Math.floor(obj.x - PIXEL_ART.treeBig.width / 2), Math.floor(obj.y - PIXEL_ART.treeBig.height + 10));
-  } else if (obj.type === "treeSmall" && PIXEL_ART.treeSmall) {
-    ctx.drawImage(PIXEL_ART.treeSmall, Math.floor(obj.x - PIXEL_ART.treeSmall.width / 2), Math.floor(obj.y - PIXEL_ART.treeSmall.height + 10));
+  } else if (obj.type === "treeAncient" && PIXEL_ART.treeAncient) {
+    ctx.drawImage(PIXEL_ART.treeAncient, Math.floor(obj.x - PIXEL_ART.treeAncient.width / 2), Math.floor(obj.y - PIXEL_ART.treeAncient.height + 14));
+  } else if (obj.type === "treeMedium" && PIXEL_ART.treeMedium) {
+    ctx.drawImage(PIXEL_ART.treeMedium, Math.floor(obj.x - PIXEL_ART.treeMedium.width / 2), Math.floor(obj.y - PIXEL_ART.treeMedium.height + 12));
+  } else if (obj.type === "bush" && PIXEL_ART.bushDense) {
+    ctx.drawImage(PIXEL_ART.bushDense, Math.floor(obj.x - PIXEL_ART.bushDense.width / 2), Math.floor(obj.y - PIXEL_ART.bushDense.height + 10));
   } else if (obj.type === "chest") {
     const spr = obj.opened ? PIXEL_ART.chestOpen : PIXEL_ART.chestClosed;
     if (spr) {
@@ -201,18 +204,17 @@ function drawEnemy(enemy) {
 
   ctx.save();
   // Ombra sotto i piedi
-  ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+  ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
   ctx.beginPath();
-  ctx.ellipse(ex, ey + 2, 13, 6, 0, 0, Math.PI * 2);
+  ctx.ellipse(ex, ey + 2, 16, 7, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Mirino angolare bianco stile JRPG 16-bit quando selezionato o vicino
   const distToPlayer = Math.hypot(playerState.x - enemy.x, playerState.y - enemy.y);
-  if ((combatState.active && combatState.enemy === enemy) || distToPlayer < 80) {
+  if ((combatState.active && combatState.enemy === enemy) || distToPlayer < 85) {
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 2;
-    const bx = ex - 16, by = ey - 32, bw = 32, bh = 36, len = 6;
-    // Angoli del mirino
+    const bx = ex - 20, by = ey - 44, bw = 40, bh = 48, len = 7;
     ctx.beginPath();
     ctx.moveTo(bx, by + len); ctx.lineTo(bx, by); ctx.lineTo(bx + len, by);
     ctx.moveTo(bx + bw - len, by); ctx.lineTo(bx + bw, by); ctx.lineTo(bx + bw, by + len);
@@ -225,18 +227,18 @@ function drawEnemy(enemy) {
     ctx.globalAlpha = 0.55;
   }
 
-  const spr = enemy.isBoss ? PIXEL_ART.bossIdle : PIXEL_ART.banditIdle;
+  const spr = enemy.isBoss ? PIXEL_ART.bossHigumaIdle : PIXEL_ART.banditIdle;
   if (spr) {
-    ctx.drawImage(spr, Math.floor(ex - spr.width / 2), Math.floor(ey - spr.height + 3));
+    ctx.drawImage(spr, Math.floor(ex - spr.width / 2), Math.floor(ey - spr.height + 4));
   }
 
-  // Nome nemico
+  // Nome nemico sopra la testa
   ctx.font = "bold 10px sans-serif";
   ctx.textAlign = "center";
   ctx.fillStyle = "#000";
-  ctx.fillText(enemy.name, ex + 1, ey - 37);
+  ctx.fillText(enemy.name, ex + 1, ey - 48);
   ctx.fillStyle = enemy.isBoss ? "#ffd43b" : "#fff";
-  ctx.fillText(enemy.name, ex, ey - 38);
+  ctx.fillText(enemy.name, ex, ey - 49);
 
   ctx.restore();
 }
@@ -258,30 +260,30 @@ function drawPlayer(time) {
   ctx.strokeStyle = playerState.auraColor;
   ctx.lineWidth = isAwakened ? 2.5 : 1.5;
   ctx.beginPath();
-  ctx.ellipse(px, py + 2, isAwakened ? 19 + Math.sin(time * 0.015) * 2 : 14, isAwakened ? 8 : 6, 0, 0, Math.PI * 2);
+  ctx.ellipse(px, py + 2, isAwakened ? 22 + Math.sin(time * 0.015) * 2 : 16, isAwakened ? 9 : 7, 0, 0, Math.PI * 2);
   ctx.stroke();
 
   if (inWater) {
     ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(px, py + 1, 16 + Math.sin(time * 0.008) * 3, 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(px, py + 1, 18 + Math.sin(time * 0.008) * 3, 8, 0, 0, Math.PI * 2);
     ctx.stroke();
   } else {
-    ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
     ctx.beginPath();
-    ctx.ellipse(px, py + 2, 12, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(px, py + 2, 14, 6, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
   if (isAwakened) {
     ctx.fillStyle = playerState.auraColor + "33";
     ctx.beginPath();
-    ctx.arc(px, py - 18, 22 + Math.sin(time * 0.02) * 3, 0, Math.PI * 2);
+    ctx.arc(px, py - 26, 26 + Math.sin(time * 0.02) * 3, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Selezione frame sprite 16-bit
+  // Selezione frame sprite 16-bit proporzionato
   let spr = PIXEL_ART.playerIdle;
   if (isMoving) {
     const step = Math.floor(playerState.walkCycle) % 2;
@@ -290,15 +292,18 @@ function drawPlayer(time) {
 
   if (spr) {
     ctx.save();
-    ctx.translate(px, py + 3);
+    ctx.translate(px, py + 4);
     if (playerState.facing === -1) {
       ctx.scale(-1, 1);
     }
     if (inWater) {
-      // Taglia la metà inferiore quando nuota
-      ctx.drawImage(spr, 0, 0, spr.width, spr.height * 0.68, -spr.width / 2, -spr.height * 0.68, spr.width, spr.height * 0.68);
+      ctx.drawImage(spr, 0, 0, spr.width, spr.height * 0.65, -spr.width / 2, -spr.height * 0.65, spr.width, spr.height * 0.65);
     } else {
       ctx.drawImage(spr, -spr.width / 2, -spr.height);
+      // L'ARMA SI DISEGNA SOLO SE EQUIPAGGIATA!
+      if (playerState.equippedWeapon && PIXEL_ART.weaponCutlass) {
+        ctx.drawImage(PIXEL_ART.weaponCutlass, -4, -spr.height + 16);
+      }
     }
     ctx.restore();
   }
@@ -314,7 +319,13 @@ function drawVfxItem(v) {
 
   ctx.save();
 
-  if (v.kind === "GOMU") {
+  if (v.kind === "WEAPON_SLASH") {
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = v.isSpecial ? 5 : 3;
+    ctx.beginPath();
+    ctx.arc(v.tx, v.ty, 22, -Math.PI * 0.65 + progress, Math.PI * 0.35 + progress);
+    ctx.stroke();
+  } else if (v.kind === "GOMU") {
     const reach = Math.sin(progress * Math.PI);
     const handX = v.sx + (v.tx - v.sx) * reach;
     const handY = v.sy + (v.ty - v.sy) * reach;
@@ -474,7 +485,7 @@ function drawCombatOverlays() {
   if (combatState.qte.active && combatState.enemy) {
     const q = combatState.qte;
     const tx = combatState.enemy.x;
-    const ty = combatState.enemy.y - 20;
+    const ty = combatState.enemy.y - 24;
 
     ctx.save();
     ctx.strokeStyle = q.isCounter ? "#ff4d6d" : "#f4c430";
@@ -534,33 +545,29 @@ function render(time) {
 
   // 3. Spiaggia Sabbiosa 16-bit + Risacca bianca
   if (PIXEL_ART.sandTile) {
-    ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
     ctx.fillRect(WORLD.islandRect.x - 4, WORLD.islandRect.y - 4, WORLD.islandRect.w + 8, WORLD.islandRect.h + 8);
     drawTiledArea(PIXEL_ART.sandTile, WORLD.islandRect.x, WORLD.islandRect.y, WORLD.islandRect.w, WORLD.islandRect.h);
   }
 
-  // 4. Bordo scogliera rocciosa + Prato Lussureggiante 16-bit
+  // 4. Bordo scogliera rocciosa stratificata + Prato Lussureggiante 16-bit
   if (PIXEL_ART.grassTile) {
-    ctx.fillStyle = "#5c4028";
-    ctx.fillRect(WORLD.grassRect.x - 6, WORLD.grassRect.y - 6, WORLD.grassRect.w + 12, WORLD.grassRect.h + 12);
-    ctx.fillStyle = "#3c5e2b";
-    ctx.fillRect(WORLD.grassRect.x - 2, WORLD.grassRect.y - 2, WORLD.grassRect.w + 4, WORLD.grassRect.h + 4);
+    ctx.fillStyle = "#4a321e";
+    ctx.fillRect(WORLD.grassRect.x - 8, WORLD.grassRect.y - 8, WORLD.grassRect.w + 16, WORLD.grassRect.h + 16);
+    ctx.fillStyle = "#6e4b2e";
+    ctx.fillRect(WORLD.grassRect.x - 4, WORLD.grassRect.y - 4, WORLD.grassRect.w + 8, WORLD.grassRect.h + 8);
     drawTiledArea(PIXEL_ART.grassTile, WORLD.grassRect.x, WORLD.grassRect.y, WORLD.grassRect.w, WORLD.grassRect.h);
   }
 
-  // 5. Chiazze di terra battuta 16-bit
+  // 5. Chiazze di terra battuta organiche 16-bit (pixelate, zero cerchi lisci!)
   for (const dp of dirtPatches) {
-    ctx.fillStyle = "#8a6843";
-    ctx.beginPath();
-    ctx.ellipse(dp.x, dp.y, dp.rx, dp.ry, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#a37e54";
-    ctx.beginPath();
-    ctx.ellipse(dp.x - 3, dp.y - 2, dp.rx * 0.78, dp.ry * 0.75, 0, 0, Math.PI * 2);
-    ctx.fill();
+    const patchSpr = dp.type === "big" ? PIXEL_ART.dirtPatchBig : PIXEL_ART.dirtPatchSmall;
+    if (patchSpr) {
+      ctx.drawImage(patchSpr, Math.floor(dp.x - patchSpr.width / 2), Math.floor(dp.y - patchSpr.height / 2));
+    }
   }
 
-  // 6. Y-Sorting 2.5D di Alberi, Rocce, Forzieri, Nemici e Capitano
+  // 6. Y-Sorting 2.5D di Alberi Monumentali, Cespugli, Rocce, Forzieri, Nemici e Capitano
   const renderList = [
     ...obstacles.map(o => ({ y: o.y, draw: () => drawPixelObject(o) })),
     ...enemies.filter(e => !e.defeated).map(e => ({ y: e.y, draw: () => drawEnemy(e) })),

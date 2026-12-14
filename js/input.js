@@ -1,4 +1,4 @@
-// Gestione Input Multi-Touch Indipendente (Joystick + Tasto Azione + Tap QTE) e Tastiera
+// Gestione Input Multi-Touch Indipendente + Tasto Equipaggia Arma
 let inputVec = { x: 0, y: 0 };
 const keys = {};
 
@@ -19,6 +19,7 @@ window.addEventListener("keyup", e => {
 const joyZone = document.getElementById("joystick-zone");
 const joyKnob = document.getElementById("joystick-knob");
 const actionBtn = document.getElementById("action-btn");
+const equipToggleBtn = document.getElementById("equip-toggle-btn");
 
 let joyTouchId = null;
 const maxJoyRadius = 38;
@@ -108,13 +109,41 @@ function showDialog(text) {
   dialogBox.textContent = text;
 }
 
+function updateEquipHUD() {
+  if (!equipToggleBtn) return;
+  if (playerState.equippedWeapon) {
+    equipToggleBtn.textContent = `Arma: ${playerState.equippedWeapon} (Togli)`;
+  } else if (playerState.ownedWeapons.length > 0) {
+    equipToggleBtn.textContent = `Arma: Disarmato (Equipaggia)`;
+  } else {
+    equipToggleBtn.textContent = `Arma: Nessuna`;
+  }
+}
+
+if (equipToggleBtn) {
+  equipToggleBtn.addEventListener("click", () => {
+    if (playerState.ownedWeapons.length === 0) {
+      showDialog("Non hai ancora armi nell'inventario! Apri il forziere vicino ai grandi alberi per trovarne una.");
+      return;
+    }
+    if (playerState.equippedWeapon) {
+      playerState.equippedWeapon = null;
+      showDialog("Hai riposto l'arma: ora combatti a mani nude!");
+    } else {
+      playerState.equippedWeapon = playerState.ownedWeapons[0];
+      showDialog(`Hai equipaggiato: ${playerState.equippedWeapon}! (+6 ATK in battaglia)`);
+    }
+    updateEquipHUD();
+  });
+}
+
 function triggerInteract() {
   if (typeof combatState !== "undefined" && combatState.active) return;
 
   for (const enemy of enemies) {
     if (!enemy.defeated) {
       const dist = Math.hypot(playerState.x - enemy.x, playerState.y - enemy.y);
-      if (dist < 76) {
+      if (dist < 80) {
         startSeamlessBattle(enemy);
         return;
       }
@@ -123,12 +152,17 @@ function triggerInteract() {
 
   for (const obj of obstacles) {
     const dist = Math.hypot(playerState.x - obj.x, playerState.y - obj.y);
-    if (dist < 64) {
+    if (dist < 68) {
       if (obj.type === "chest") {
         if (!obj.opened) {
           obj.opened = true;
           playerState.berries += obj.berries;
           document.getElementById("hud-berries").textContent = playerState.berries.toLocaleString("it-IT");
+          if (obj.weaponReward && !playerState.ownedWeapons.includes(obj.weaponReward)) {
+            playerState.ownedWeapons.push(obj.weaponReward);
+            playerState.equippedWeapon = obj.weaponReward;
+            updateEquipHUD();
+          }
           showDialog(obj.msg);
         } else {
           showDialog("Questo forziere è già stato svuotato.");
